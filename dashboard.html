@@ -836,10 +836,16 @@
                 return Number(data.porsi_reset_at || 0);
             }
 
+            let lastSeenUpdatedAt = null;
+            let lastSeenChangeMs = 0;
             function isEspOnline(statusRow) {
                 if (!statusRow || !statusRow.updated_at) return false;
-                const diffMs = Date.now() - new Date(statusRow.updated_at).getTime();
-                return diffMs >= -5000 && diffMs <= 8000;
+                if (statusRow.updated_at !== lastSeenUpdatedAt) {
+                    lastSeenUpdatedAt = statusRow.updated_at;
+                    lastSeenChangeMs = Date.now();
+                    return true;
+                }
+                return (Date.now() - lastSeenChangeMs) <= 8000;
             }
 
             async function refreshAll() {

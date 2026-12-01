@@ -267,6 +267,18 @@
                 return;
             }
 
+            let lastSeenUpdatedAt = null;
+            let lastSeenChangeMs = 0;
+            function checkEspOnline(data) {
+                if (!data || !data.updated_at) return false;
+                if (data.updated_at !== lastSeenUpdatedAt) {
+                    lastSeenUpdatedAt = data.updated_at;
+                    lastSeenChangeMs = Date.now();
+                    return true;
+                }
+                return (Date.now() - lastSeenChangeMs) <= 8000;
+            }
+
             async function refreshStatus() {
                 try {
                     const [{ data, error }, { data: riwayatRows }] = await Promise.all([
@@ -274,8 +286,7 @@
                         sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
                     ]);
                     if (error) throw error;
-                    const espOnline = Boolean(data && data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) <= 8000);
-                    setConnection(espOnline);
+                    setConnection(checkEspOnline(data));
                     if (!data) return;
 
                     // Baterai

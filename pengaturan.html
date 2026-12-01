@@ -224,8 +224,7 @@
                     sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
                 ]);
                 if (error) throw error;
-                const espOnline = Boolean(data && data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) <= 8000);
-                if (espOnline) {
+                if (data && data.updated_at) {
                     dot.className = "w-2.5 h-2.5 bg-marioGreen inline-block animate-pulse";
                     text.innerText = "ONLINE";
                 } else {
