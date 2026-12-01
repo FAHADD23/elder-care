@@ -290,12 +290,18 @@
             if (!sb) return;
             try {
                 const [{ data: statusRow, error }, { data: riwayatRows }] = await Promise.all([
-                    sb.from('eldercat_status').select('porsi_reset_at').eq('id', 1).maybeSingle(),
+                    sb.from('eldercat_status').select('porsi_reset_at,updated_at').eq('id', 1).maybeSingle(),
                     sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
                 ]);
                 if (error) throw error;
-                dot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 bg-marioGreen inline-block animate-pulse";
-                text.innerText = "ONLINE";
+                const espOnline = Boolean(statusRow && statusRow.updated_at && (Date.now() - new Date(statusRow.updated_at).getTime()) <= 8000);
+                if (espOnline) {
+                    dot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 bg-marioGreen inline-block animate-pulse";
+                    text.innerText = "ONLINE";
+                } else {
+                    dot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 bg-marioRed inline-block";
+                    text.innerText = "OFFLINE";
+                }
 
                 const resetAt = Number(statusRow?.porsi_reset_at || 0);
                 if (Array.isArray(riwayatRows)) {

@@ -274,7 +274,8 @@
                         sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
                     ]);
                     if (error) throw error;
-                    setConnection(true);
+                    const espOnline = Boolean(data && data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) <= 8000);
+                    setConnection(espOnline);
                     if (!data) return;
 
                     // Baterai

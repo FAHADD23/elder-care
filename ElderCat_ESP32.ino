@@ -127,7 +127,8 @@ bool syncSupabase(float jarakCm, bool makananAda, int baterai, bool resetFeedNow
   payload += "\"makanan_ada\":" + String(makananAda ? "true" : "false") + ",";
   payload += "\"baterai\":" + String(baterai) + ",";
   payload += "\"wifi_ssid\":\"" + ssid + "\",";
-  payload += "\"rssi\":" + String(WiFi.RSSI());
+  payload += "\"rssi\":" + String(WiFi.RSSI()) + ",";
+  payload += "\"updated_at\":\"now()\"";
   if (resetFeedNow) {
     payload += ",\"feed_now\":false";
   }
