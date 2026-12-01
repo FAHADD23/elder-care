@@ -1,198 +1,399 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <!-- SCRIPT PENJAGA PINTU: Mencegah akses tanpa login -->
-    <script>
-        if (sessionStorage.getItem("isLoggedIn") !== "true") {
-            window.location.replace("login.html");
-        }
-    </script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ElderCare - Status Perangkat</title>
-    
-    <!-- Google Fonts: Poppins -->
+    <title>ElderCat — Status Perangkat (World 1-1)</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#247C83',
-                        secondary: '#258568',
-                        accent: '#2ECC71',
-                        bglight: '#F7F9FA',
-                        surface: '#FFFFFF',
-                        textPrimary: '#233747',
-                        textSecondary: '#71818D',
-                        borderLight: '#E5E7EB',
-                        error: '#EF4444',
-                        success: '#10B981',
-                        warning: '#F59E0B'
+                        marioSky: '#5C94FC',
+                        marioRed: '#E52521',
+                        marioGold: '#FBD000',
+                        marioGreen: '#43B047',
+                        marioBrown: '#9C5A25',
+                        marioCream: '#FFFDF5'
                     },
                     fontFamily: {
-                        sans: ['"Poppins"', 'sans-serif'],
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                        retro: ['"VT323"', 'monospace'],
+                        sans: ['"Poppins"', 'sans-serif']
                     }
                 }
             }
         }
     </script>
-</head>
-<body class="bg-bglight text-textPrimary font-sans flex h-screen overflow-hidden">
 
-    <!-- SIDEBAR NAVIGATION -->
-    <aside class="w-64 bg-surface border-r border-borderLight flex flex-col justify-between shrink-0">
-        <div>
-            <!-- Logo Brand -->
-            <div class="flex items-center gap-3 px-6 py-6 text-primary font-bold text-xl border-b border-gray-100">
-                <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-                <span>ElderCare</span>
+    <style>
+        body {
+            background-color: #5C94FC;
+            background-image: url('asset/bg-mario.jpg');
+            image-rendering: pixelated;
+            background-size: cover;
+            background-position: bottom center;
+            background-attachment: fixed;
+        }
+        .mario-card {
+            background-color: #FFFDF5;
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+        }
+        @media (min-width: 640px) {
+            .mario-card {
+                box-shadow: 6px 6px 0px #000000;
+            }
+        }
+        .mario-hud {
+            background-color: #111827;
+            border-bottom: 4px solid #000000;
+            box-shadow: 0px 4px 0px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-900 font-sans flex flex-col overflow-x-hidden">
+
+    <!-- MARIO GAME HUD NAVIGATION -->
+    <header class="mario-hud text-white sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-marioGold border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="none">
+                        <rect x="2" y="2" width="2" height="3" fill="#000"/>
+                        <rect x="12" y="2" width="2" height="3" fill="#000"/>
+                        <rect x="3" y="4" width="10" height="8" fill="#E52521"/>
+                        <rect x="5" y="6" width="2" height="2" fill="#FFF"/>
+                        <rect x="9" y="6" width="2" height="2" fill="#FFF"/>
+                        <rect x="6" y="7" width="1" height="1" fill="#000"/>
+                        <rect x="10" y="7" width="1" height="1" fill="#000"/>
+                        <rect x="7" y="9" width="2" height="1" fill="#FBD000"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-pixel text-[10px] sm:text-sm text-marioGold tracking-wider truncate">ELDERCAT 1-1</div>
+                    <div class="font-retro text-base sm:text-lg text-gray-300 leading-none mt-0.5 truncate">STATUS HARDWARE</div>
+                </div>
             </div>
 
-            <!-- Menu Navigasi -->
-            <nav class="p-4 space-y-1.5">
-                <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Dashboard Utama
-                </a>
-                <a href="status.html" class="flex items-center gap-3 px-4 py-3 bg-primary/10 text-primary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Status Perangkat
-                </a>
-                <a href="riwayat.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                    Riwayat & Log
-                </a>
-                <a href="pengaturan.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
-                    Pengaturan
-                </a>
+            <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0">
+                <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                    <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
+                    <span class="hidden sm:inline">PORSI:</span><span id="hud-portion-count" class="text-marioGold">x00</span>
+                </div>
+                <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                    <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
+                    <span id="hud-conn-text">SYNC</span>
+                </div>
+                <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
+                    MENU
+                </button>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
+                <a href="dashboard.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
+                <a href="status.html" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">STATUS</a>
+                <a href="riwayat.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
+                <a href="pengaturan.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
+                <a href="tentang.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
             </nav>
         </div>
 
-        <!-- Tombol Keluar -->
-        <div class="p-4 border-t border-borderLight">
-            <a href="#" onclick="prosesLogout()" class="flex items-center gap-3 px-4 py-3 text-error hover:bg-error/10 rounded-xl font-medium text-sm transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                Keluar
-            </a>
+        <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
+            <a href="dashboard.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
+            <a href="status.html" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">STATUS</a>
+            <a href="riwayat.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
+            <a href="tentang.html" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- CARD 1: BATERAI LI-ION 18650 (IKON HATI / NYAWA MARIO) -->
+            <section class="mario-card p-6 space-y-4">
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">BATERAI LI-ION 18650</h2>
+                    <span id="bat-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
+                </div>
+
+                <!-- Mario Hearts Row -->
+                <div class="p-4 bg-white border-4 border-black flex flex-col items-center gap-3">
+                    <div id="mario-hearts" class="flex items-center gap-2">
+                        <!-- 5 Pixel Hearts rendered by JS -->
+                    </div>
+                    <div id="status-baterai-pct" class="font-pixel text-2xl text-gray-900">--%</div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-6 bg-gray-200 border-4 border-black overflow-hidden">
+                    <div id="status-baterai-bar" class="h-full bg-marioGreen transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <p class="font-retro text-xl text-gray-700">
+                    Sumber daya utama modul ESP32 &amp; Servo. Isi ulang daya jika nyawa tersisa 1 hati (&lt; 20%).
+                </p>
+            </section>
+
+            <!-- CARD 2: STATUS WI-FI ESP32 -->
+            <section class="mario-card p-6 space-y-4">
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">WI-FI &amp; KONEKSI ESP32</h2>
+                    <span id="wifi-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">SYNC...</span>
+                </div>
+
+                <div class="space-y-3 bg-white border-4 border-black p-4">
+                    <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
+                        <span class="font-retro text-xl text-gray-600">Status Server Firebase:</span>
+                        <span id="wifi-firebase-state" class="font-pixel text-[10px] text-gray-700">Menghubungkan...</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
+                        <span class="font-retro text-xl text-gray-600">SSID Jaringan:</span>
+                        <span id="wifi-ssid" class="font-pixel text-[10px] text-gray-900">ElderCat_WiFi</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
+                        <span class="font-retro text-xl text-gray-600">Kekuatan Sinyal (RSSI):</span>
+                        <span id="wifi-rssi" class="font-pixel text-[10px] text-marioGreen">-62 dBm</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-retro text-xl text-gray-600">Mikrokontroler:</span>
+                        <span class="font-pixel text-[10px] text-gray-900">ESP32 DevKit</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARD 3: SENSOR ULTRASONIK HC-SR04 -->
+            <section class="mario-card p-6 space-y-4">
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">SENSOR ULTRASONIK HC-SR04</h2>
+                    <span id="sensor-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div class="p-3 sm:p-4 bg-white border-4 border-black text-center">
+                        <div class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">PEMBACAAN JARAK</div>
+                        <div id="status-jarak-cm" class="font-pixel text-base sm:text-2xl text-gray-900">-- cm</div>
+                    </div>
+                    <div class="p-3 sm:p-4 bg-white border-4 border-black text-center">
+                        <div class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">AMBANG INTERLOCK</div>
+                        <div id="status-ambang-cm" class="font-pixel text-base sm:text-2xl text-marioBrown">11 cm</div>
+                    </div>
+                </div>
+
+                <p id="sensor-detail-text" class="font-retro text-xl text-gray-700 bg-white border-4 border-black p-3">
+                    Menunggu pembacaan jarak mangkok dari Firebase...
+                </p>
+            </section>
+
+            <!-- CARD 4: MOTOR SERVO KINCIR MG996R -->
+            <section class="mario-card p-6 space-y-4">
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">SERVO KINCIR MG996R</h2>
+                    <span id="servo-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">SIAGA</span>
+                </div>
+
+                <div class="p-4 bg-white border-4 border-black flex items-center gap-4">
+                    <div id="servo-icon-box" class="w-14 h-14 bg-marioGold border-4 border-black flex items-center justify-center shrink-0">
+                        <!-- Retro Gear SVG -->
+                        <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                            <rect x="6" y="2" width="4" height="12" fill="#000"/>
+                            <rect x="2" y="6" width="12" height="4" fill="#000"/>
+                            <rect x="4" y="4" width="8" height="8" fill="#E52521"/>
+                            <rect x="6" y="6" width="4" height="4" fill="#FFFDF5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="servo-state-title" class="font-pixel text-xs text-gray-900">SIAGA (STANDBY)</div>
+                        <p id="servo-state-desc" class="font-retro text-xl text-gray-700 mt-1">Siap berputar saat tombol pakan ditekan.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center bg-white border-4 border-black p-3">
+                    <span class="font-retro text-xl text-gray-600">Kalibrasi Ayunan per Porsi:</span>
+                    <span id="status-ayunan" class="font-pixel text-xs text-black">2x Ayunan</span>
+                </div>
+            </section>
+
         </div>
-    </aside>
+    </main>
 
-    <!-- MAIN CONTENT AREA -->
-    <div class="flex-1 flex flex-col h-screen overflow-y-auto">
-        
-        <!-- Header Atas -->
-        <header class="bg-surface border-b border-borderLight px-8 py-4 flex justify-between items-center sticky top-0 z-30">
-            <div>
-                <h1 class="text-xl font-bold text-textPrimary">Status Perangkat IoT</h1>
-                <p class="text-xs text-textSecondary">Diagnostik perangkat keras ESP32 dan kondisi gelang secara mendetail</p>
-            </div>
-            
-            <div class="flex items-center gap-2 px-3 py-1.5 bg-success/10 text-success rounded-full text-xs font-semibold">
-                <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span> Sinyal Normal
-            </div>
-        </header>
-
-        <!-- Konten Halaman Status -->
-        <main class="p-8 max-w-5xl space-y-6 pb-12">
-
-            <!-- Grid Status Utama Hardware -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                <!-- Card 1: ESP32 Hub Utama -->
-                <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h2 class="text-base font-bold text-textPrimary">ESP32 Hub & Wi-Fi</h2>
-                        <span class="px-2.5 py-1 bg-success/10 text-success text-xs font-semibold rounded-lg">Connected</span>
-                    </div>
-                    
-                    <div class="space-y-3 text-xs">
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">SSID Wi-Fi Rumah:</span>
-                            <span class="font-semibold text-textPrimary">Rumah_Budi_5G</span>
-                        </div>
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">Kekuatan Sinyal (RSSI):</span>
-                            <span class="font-semibold text-success">-62 dBm (Sangat Baik)</span>
-                        </div>
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">Alamat IP Lokal:</span>
-                            <span class="font-semibold text-textPrimary">192.168.1.45</span>
-                        </div>
-                        <div class="flex justify-between py-2">
-                            <span class="text-textSecondary">Waktu Aktif (Uptime):</span>
-                            <span class="font-semibold text-textPrimary">4 Hari, 12 Jam</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Gelang ESP32-Mini (Keluarga) -->
-                <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h2 class="text-base font-bold text-textPrimary">Gelang Sensor Lansia</h2>
-                        <span class="px-2.5 py-1 bg-success/10 text-success text-xs font-semibold rounded-lg">Aktif Dikenakan</span>
-                    </div>
-                    
-                    <div class="space-y-3 text-xs">
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">ID Perangkat:</span>
-                            <span class="font-semibold text-textPrimary">#ELDER-ESP32-01</span>
-                        </div>
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">Kondisi Baterai:</span>
-                            <span class="font-semibold text-success">85% (Normal)</span>
-                        </div>
-                        <div class="flex justify-between py-2 border-b border-gray-100">
-                            <span class="text-textSecondary">Sensor Kontak Kulit:</span>
-                            <span class="font-semibold text-success">Terdeteksi (Kulit Tersentuh)</span>
-                        </div>
-                        <div class="flex justify-between py-2">
-                            <span class="text-textSecondary">Akselerometer MPU6050:</span>
-                            <span class="font-semibold text-success">Kalibrasi Stabil</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Panel Diagnostik Tambahan -->
-            <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                <h2 class="text-base font-bold text-textPrimary">Log Diagnostik Sistem & Sensor</h2>
-                <p class="text-xs text-textSecondary">Catatan pemeriksaan otomatis komponen perangkat keras secara berkala.</p>
-                
-                <div class="bg-bglight p-4 rounded-xl space-y-2 font-mono text-xs text-textSecondary">
-                    <div class="flex justify-between">
-                        <span>[INFO] ESP-NOW Hub & Gelang tersinkronisasi sempurna.</span>
-                        <span class="text-textSecondary/60">10:20:15 WIB</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>[OK] Sensor Akselerometer MPU6050 membaca sumbu Z normal.</span>
-                        <span class="text-textSecondary/60">10:15:00 WIB</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>[OK] Baterai gelang dalam ambang batas aman (>20%).</span>
-                        <span class="text-textSecondary/60">09:00:12 WIB</span>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-    </div>
-
-    <!-- Script Logout -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script>
-        function prosesLogout() {
-            sessionStorage.removeItem("isLoggedIn");
-            window.location.replace("login.html");
+
+        function renderMarioHearts(percent) {
+            const container = document.getElementById('mario-hearts');
+            if (!container) return;
+            const filledCount = Math.ceil((percent / 100) * 5);
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                const fill = i < filledCount ? '#E52521' : '#D1D5DB';
+                html += `
+                    <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                        <rect x="2" y="3" width="4" height="2" fill="${fill}"/>
+                        <rect x="10" y="3" width="4" height="2" fill="${fill}"/>
+                        <rect x="1" y="5" width="14" height="4" fill="${fill}"/>
+                        <rect x="3" y="9" width="10" height="2" fill="${fill}"/>
+                        <rect x="5" y="11" width="6" height="2" fill="${fill}"/>
+                        <rect x="7" y="13" width="2" height="2" fill="${fill}"/>
+                    </svg>
+                `;
+            }
+            container.innerHTML = html;
         }
+
+        renderMarioHearts(0);
+
+        function setConnection(isOnline) {
+            const dot = document.getElementById('hud-conn-dot');
+            const text = document.getElementById('hud-conn-text');
+            const wifiBadge = document.getElementById('wifi-status-badge');
+            const wifiState = document.getElementById('wifi-firebase-state');
+
+            if (isOnline) {
+                dot.className = "w-2.5 h-2.5 bg-marioGreen inline-block animate-pulse";
+                text.innerText = "ONLINE";
+                wifiBadge.innerText = "TERHUBUNG";
+                wifiBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black";
+                wifiState.innerText = "Terhubung (Real-time)";
+                wifiState.className = "font-pixel text-[10px] text-marioGreen";
+            } else {
+                dot.className = "w-2.5 h-2.5 bg-marioRed inline-block";
+                text.innerText = "OFFLINE";
+                wifiBadge.innerText = "TERPUTUS";
+                wifiBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioRed text-white border-2 border-black";
+                wifiState.innerText = "Terputus";
+                wifiState.className = "font-pixel text-[10px] text-marioRed";
+            }
+        }
+
+        (async function initSupabaseStatus() {
+            const sb = window.sb;
+            if (!sb) {
+                setConnection(false);
+                return;
+            }
+
+            async function refreshStatus() {
+                try {
+                    const [{ data, error }, { data: riwayatRows }] = await Promise.all([
+                        sb.from('eldercat_status').select('*').eq('id', 1).maybeSingle(),
+                        sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
+                    ]);
+                    if (error) throw error;
+                    setConnection(true);
+                    if (!data) return;
+
+                    // Baterai
+                    const bat = data.baterai !== undefined && !Number.isNaN(Number(data.baterai))
+                        ? Math.max(0, Math.min(100, Number(data.baterai)))
+                        : null;
+
+                    const batPctEl = document.getElementById('status-baterai-pct');
+                    const batBarEl = document.getElementById('status-baterai-bar');
+                    const batBadge = document.getElementById('bat-status-badge');
+
+                    if (bat !== null) {
+                        renderMarioHearts(bat);
+                        batPctEl.innerText = `${bat}%`;
+                        batBarEl.style.width = `${bat}%`;
+                        if (bat < 20) {
+                            batBarEl.className = "h-full bg-marioRed transition-all duration-300";
+                            batBadge.innerText = "LEMAH";
+                            batBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioRed text-white border-2 border-black";
+                        } else {
+                            batBarEl.className = "h-full bg-marioGreen transition-all duration-300";
+                            batBadge.innerText = "NORMAL";
+                            batBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black";
+                        }
+                    }
+
+                    // Wi-Fi
+                    if (data.wifi_ssid) document.getElementById('wifi-ssid').innerText = data.wifi_ssid;
+                    if (data.rssi !== undefined) document.getElementById('wifi-rssi').innerText = `${data.rssi} dBm`;
+
+                    // Ultrasonik & Interlock
+                    const ambangCm = data.ambang_cm !== undefined && !Number.isNaN(Number(data.ambang_cm))
+                        ? Number(data.ambang_cm)
+                        : (Number(localStorage.getItem('eldercat_ambang_cm')) || 11);
+                    const jarakCm = data.jarak_cm !== undefined && data.jarak_cm !== null && !Number.isNaN(Number(data.jarak_cm))
+                        ? Number(data.jarak_cm)
+                        : null;
+
+                    document.getElementById('status-ambang-cm').innerText = `${ambangCm} cm`;
+                    document.getElementById('status-jarak-cm').innerText = jarakCm !== null ? `${jarakCm} cm` : '-- cm';
+
+                    const hasLeftover = data.makanan_ada === true || (jarakCm !== null && jarakCm <= ambangCm);
+                    const sensorBadge = document.getElementById('sensor-status-badge');
+                    const sensorDetail = document.getElementById('sensor-detail-text');
+                    const servoBadge = document.getElementById('servo-status-badge');
+                    const servoTitle = document.getElementById('servo-state-title');
+                    const servoDesc = document.getElementById('servo-state-desc');
+
+                    if (hasLeftover) {
+                        sensorBadge.innerText = "ADA SISA";
+                        sensorBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioRed text-white border-2 border-black";
+                        sensorDetail.innerText = `Sisa pakan terdeteksi pada jarak ${jarakCm ?? '--'} cm (<= ${ambangCm} cm). Interlock aktif.`;
+
+                        servoBadge.innerText = "TERKUNCI";
+                        servoBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioRed text-white border-2 border-black";
+                        servoTitle.innerText = "TERKUNCI (INTERLOCK)";
+                        servoDesc.innerText = "Motor dikunci sampai sisa makanan di mangkok dibuang.";
+                    } else {
+                        sensorBadge.innerText = "KOSONG";
+                        sensorBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black";
+                        sensorDetail.innerText = `Mangkok bersih (${jarakCm ?? '--'} cm > ${ambangCm} cm). Aman untuk pemberian pakan.`;
+
+                        if (data.feed_now === true) {
+                            servoBadge.innerText = "AKTIF";
+                            servoBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioGold text-black border-2 border-black";
+                            servoTitle.innerText = "MEMUTAR KINCIR...";
+                            servoDesc.innerText = "Perintah feed_now aktif, menuangkan pakan ke mangkok.";
+                        } else {
+                            servoBadge.innerText = "SIAGA";
+                            servoBadge.className = "font-pixel text-[10px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black";
+                            servoTitle.innerText = "SIAGA (STANDBY)";
+                            servoDesc.innerText = "Siap berputar saat tombol pakan ditekan.";
+                        }
+                    }
+
+                    const ayunan = data.ayunan_kincir !== undefined ? Number(data.ayunan_kincir) : (Number(localStorage.getItem('eldercat_ayunan')) || 2);
+                    document.getElementById('status-ayunan').innerText = `${ayunan}x Ayunan`;
+
+                    // Porsi Harian HUD
+                    const resetAt = Number(data.porsi_reset_at || 0);
+                    if (Array.isArray(riwayatRows)) {
+                        const todayStr = new Date().toLocaleDateString('id-ID');
+                        const todayFeeds = riwayatRows.filter(i =>
+                            i.aksi === 'BERI_PAKAN' &&
+                            i.tanggal === todayStr &&
+                            Number(i.created_ms || 0) > resetAt
+                        ).length;
+                        document.getElementById('hud-portion-count').innerText = `x${String(todayFeeds).padStart(2, '0')}`;
+                    }
+                } catch (err) {
+                    console.error("Supabase status error:", err);
+                    setConnection(false);
+                }
+            }
+
+            await refreshStatus();
+            setInterval(refreshStatus, 1500);
+
+            sb.channel('eldercat-status-rt')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'eldercat_status' }, () => refreshStatus())
+                .subscribe();
+        })();
     </script>
 </body>
 </html>

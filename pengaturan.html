@@ -1,212 +1,301 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <!-- SCRIPT PENJAGA PINTU: Mencegah akses tanpa login -->
-    <script>
-        if (sessionStorage.getItem("isLoggedIn") !== "true") {
-            window.location.replace("login.html");
-        }
-    </script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ElderCare - Pengaturan Sistem</title>
-    
-    <!-- Google Fonts: Poppins -->
+    <title>ElderCat — Pengaturan &amp; Kalibrasi (World 1-1)</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#247C83',
-                        secondary: '#258568',
-                        accent: '#2ECC71',
-                        bglight: '#F7F9FA',
-                        surface: '#FFFFFF',
-                        textPrimary: '#233747',
-                        textSecondary: '#71818D',
-                        borderLight: '#E5E7EB',
-                        error: '#EF4444',
-                        success: '#10B981'
+                        marioSky: '#5C94FC',
+                        marioRed: '#E52521',
+                        marioGold: '#FBD000',
+                        marioGreen: '#43B047',
+                        marioBrown: '#9C5A25',
+                        marioCream: '#FFFDF5'
                     },
                     fontFamily: {
-                        sans: ['"Poppins"', 'sans-serif'],
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                        retro: ['"VT323"', 'monospace'],
+                        sans: ['"Poppins"', 'sans-serif']
                     }
                 }
             }
         }
     </script>
-</head>
-<body class="bg-bglight text-textPrimary font-sans flex h-screen overflow-hidden">
 
-    <!-- SIDEBAR NAVIGATION -->
-    <aside class="w-64 bg-surface border-r border-borderLight flex flex-col justify-between shrink-0">
-        <div>
-            <!-- Logo Brand -->
-            <div class="flex items-center gap-3 px-6 py-6 text-primary font-bold text-xl border-b border-gray-100">
-                <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-                <span>ElderCare</span>
+    <style>
+        body {
+            background-color: #5C94FC;
+            background-image: url('asset/bg-mario.jpg');
+            image-rendering: pixelated;
+            background-size: cover;
+            background-position: bottom center;
+            background-attachment: fixed;
+        }
+        .mario-card {
+            background-color: #FFFDF5;
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+        }
+        @media (min-width: 640px) {
+            .mario-card {
+                box-shadow: 6px 6px 0px #000000;
+            }
+        }
+        .mario-hud {
+            background-color: #111827;
+            border-bottom: 4px solid #000000;
+            box-shadow: 0px 4px 0px rgba(0, 0, 0, 0.35);
+        }
+        .mario-btn {
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .mario-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-900 font-sans flex flex-col overflow-x-hidden">
+
+    <!-- MARIO GAME HUD NAVIGATION -->
+    <header class="mario-hud text-white sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-marioGold border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="none">
+                        <rect x="2" y="2" width="2" height="3" fill="#000"/>
+                        <rect x="12" y="2" width="2" height="3" fill="#000"/>
+                        <rect x="3" y="4" width="10" height="8" fill="#E52521"/>
+                        <rect x="5" y="6" width="2" height="2" fill="#FFF"/>
+                        <rect x="9" y="6" width="2" height="2" fill="#FFF"/>
+                        <rect x="6" y="7" width="1" height="1" fill="#000"/>
+                        <rect x="10" y="7" width="1" height="1" fill="#000"/>
+                        <rect x="7" y="9" width="2" height="1" fill="#FBD000"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-pixel text-[10px] sm:text-sm text-marioGold tracking-wider truncate">ELDERCAT 1-1</div>
+                    <div class="font-retro text-base sm:text-lg text-gray-300 leading-none mt-0.5 truncate">KALIBRASI &amp; PENGATURAN</div>
+                </div>
             </div>
 
-            <!-- Menu Navigasi -->
-            <nav class="p-4 space-y-1.5">
-                <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Dashboard Utama
-                </a>
-                <a href="status.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Status Perangkat
-                </a>
-                <a href="riwayat.html" class="flex items-center gap-3 px-4 py-3 text-textSecondary hover:bg-gray-50 hover:text-textPrimary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                    Riwayat & Log
-                </a>
-                <a href="pengaturan.html" class="flex items-center gap-3 px-4 py-3 bg-primary/10 text-primary rounded-xl font-medium text-sm transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
-                    Pengaturan
-                </a>
+            <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0">
+                <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                    <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
+                    <span class="hidden sm:inline">PORSI:</span><span id="hud-portion-count" class="text-marioGold">x00</span>
+                </div>
+                <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                    <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
+                    <span id="hud-conn-text">SYNC</span>
+                </div>
+                <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
+                    MENU
+                </button>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
+                <a href="dashboard.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
+                <a href="status.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
+                <a href="riwayat.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
+                <a href="pengaturan.html" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">PENGATURAN</a>
+                <a href="tentang.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
             </nav>
         </div>
 
-        <!-- Tombol Keluar -->
-        <div class="p-4 border-t border-borderLight">
-            <a href="#" onclick="prosesLogout()" class="flex items-center gap-3 px-4 py-3 text-error hover:bg-error/10 rounded-xl font-medium text-sm transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                Keluar
-            </a>
+        <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
+            <a href="dashboard.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
+            <a href="status.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
+            <a href="riwayat.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan.html" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">PENGATURAN</a>
+            <a href="tentang.html" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <div id="alert-success" class="hidden mario-card bg-marioGreen text-white p-4 font-pixel text-[10px] sm:text-xs">
+            PENGATURAN BERHASIL DISIMPAN KE FIREBASE &amp; LOKAL!
         </div>
-    </aside>
 
-    <!-- MAIN CONTENT AREA -->
-    <div class="flex-1 flex flex-col h-screen overflow-y-auto">
-        
-        <!-- Header Atas -->
-        <header class="bg-surface border-b border-borderLight px-8 py-4 flex justify-between items-center sticky top-0 z-30">
-            <div>
-                <h1 class="text-xl font-bold text-textPrimary">Pengaturan Sistem</h1>
-                <p class="text-xs text-textSecondary">Kelola profil lansia, perangkat ESP32, dan bot notifikasi</p>
+        <form id="settings-form" class="space-y-6">
+
+            <!-- CARD 1: KALIBRASI SENSOR ULTRASONIK & SERVO -->
+            <section class="mario-card p-6 space-y-5">
+                <h2 class="font-pixel text-xs sm:text-sm text-gray-900 border-b-4 border-black pb-3">
+                    KALIBRASI SENSOR &amp; KINCIR PAKAN
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="ambang-cm" class="block font-pixel text-[10px] text-gray-700 mb-2">
+                            AMBANG JARAK SISA PAKAN (CM)
+                        </label>
+                        <input type="number" id="ambang-cm" min="2" max="50" step="1" required value="11"
+                            class="w-full px-4 py-3 bg-white border-4 border-black font-pixel text-sm focus:outline-none focus:bg-yellow-50">
+                        <p class="font-retro text-lg text-gray-600 mt-1.5">
+                            Jika jarak sensor HC-SR04 &le; nilai ini, tombol makan dikunci (default: 11 cm).
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="ayunan-kincir" class="block font-pixel text-[10px] text-gray-700 mb-2">
+                            JUMLAH AYUNAN KINCIR / PORSI
+                        </label>
+                        <input type="number" id="ayunan-kincir" min="1" max="10" step="1" required value="2"
+                            class="w-full px-4 py-3 bg-white border-4 border-black font-pixel text-sm focus:outline-none focus:bg-yellow-50">
+                        <p class="font-retro text-lg text-gray-600 mt-1.5">
+                            Jumlah putaran/ayunan motor servo MG996R setiap 1x pemberian pakan.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARD 2: NOTIFIKASI BOT TELEGRAM -->
+            <section class="mario-card p-6 space-y-5">
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">NOTIFIKASI BOT TELEGRAM</h2>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="telegram-aktif" checked class="w-4 h-4 accent-marioGreen">
+                        <span class="font-pixel text-[10px]">AKTIF</span>
+                    </label>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="telegram-token" class="block font-pixel text-[10px] text-gray-700 mb-2">
+                            TELEGRAM BOT TOKEN
+                        </label>
+                        <input type="text" id="telegram-token" placeholder="cth: 7382910:AAHxxxx..."
+                            class="w-full px-4 py-3 bg-white border-4 border-black font-mono text-xs focus:outline-none focus:bg-yellow-50">
+                    </div>
+
+                    <div>
+                        <label for="telegram-chatid" class="block font-pixel text-[10px] text-gray-700 mb-2">
+                            TELEGRAM CHAT ID PENERIMA
+                        </label>
+                        <input type="text" id="telegram-chatid" placeholder="cth: 192837465"
+                            class="w-full px-4 py-3 bg-white border-4 border-black font-mono text-xs focus:outline-none focus:bg-yellow-50">
+                    </div>
+                </div>
+            </section>
+
+            <!-- TOMBOL SIMPAN -->
+            <div class="flex justify-end">
+                <button type="submit" class="mario-btn bg-marioGold text-black font-pixel text-xs px-6 py-4 w-full sm:w-auto">
+                    SIMPAN PENGATURAN
+                </button>
             </div>
-        </header>
 
-        <!-- Konten Pengaturan -->
-        <main class="p-8 max-w-4xl space-y-6 pb-12">
+        </form>
 
-            <!-- Notifikasi Berhasil Simpan -->
-            <div id="alert-success" class="hidden p-4 bg-emerald-50 border border-emerald-200 text-success text-sm rounded-xl font-medium flex items-center gap-2">
-                ✓ Pengaturan berhasil disimpan ke sistem!
-            </div>
+    </main>
 
-            <!-- Form Pengaturan -->
-            <form id="settings-form" class="space-y-6">
-                
-                <!-- Card 1: Profil Lansia -->
-                <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                    <h2 class="text-base font-bold text-textPrimary pb-2 border-b border-gray-100">Informasi Lansia & Pemantauan</h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">Nama Lengkap Lansia</label>
-                            <input type="text" id="elder-name" value="Ny. Siti Aminah" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">ID Perangkat Gelang (#ID)</label>
-                            <input type="text" id="device-id" value="#ELDER-ESP32-01" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Kontak Darurat -->
-                <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                    <h2 class="text-base font-bold text-textPrimary pb-2 border-b border-gray-100">Kontak Darurat Keluarga</h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">Nama Penanggung Jawab</label>
-                            <input type="text" id="contact-name" value="Bpk. Budi" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">Nomor WhatsApp / Telepon</label>
-                            <input type="text" id="contact-phone" value="+62 812-3456-7890" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Integrasi IoT & Bot Telegram -->
-                <div class="bg-surface p-6 rounded-2xl border border-borderLight shadow-sm space-y-4">
-                    <h2 class="text-base font-bold text-textPrimary pb-2 border-b border-gray-100">Konfigurasi ESP32 & Bot Telegram</h2>
-                    
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">Telegram Bot Token</label>
-                            <input type="text" id="telegram-token" value="7382910:AAHxxxx_ElderCareBotTokenExample" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-textSecondary mb-1.5 uppercase">Telegram Chat ID Penerima Peringatan</label>
-                            <input type="text" id="telegram-chatid" value="192837465" class="w-full px-4 py-2.5 rounded-lg border border-borderLight text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-xs">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tombol Simpan -->
-                <div class="flex justify-end gap-4">
-                    <button type="submit" class="px-6 py-3 bg-primary hover:bg-secondary text-white font-medium text-sm rounded-xl transition-colors shadow-sm">
-                        Simpan Perubahan
-                    </button>
-                </div>
-
-            </form>
-
-        </main>
-    </div>
-
-    <!-- Script Interaksi & Logout -->
-   <!-- Script Interaksi, Penyimpanan Lokal, & Logout -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script>
-        const settingsForm = document.getElementById('settings-form');
+
+        const ambangInput = document.getElementById('ambang-cm');
+        const ayunanInput = document.getElementById('ayunan-kincir');
+        const tokenInput = document.getElementById('telegram-token');
+        const chatIdInput = document.getElementById('telegram-chatid');
+        const telegramAktifInput = document.getElementById('telegram-aktif');
         const alertSuccess = document.getElementById('alert-success');
+        let alertTimeout = null;
 
-        // Fungsi saat halaman Pengaturan dimuat, tampilkan data yang sudah tersimpan sebelumnya
-        window.addEventListener('DOMContentLoaded', () => {
-            if(localStorage.getItem('elderName')) document.getElementById('elder-name').value = localStorage.getItem('elderName');
-            if(localStorage.getItem('deviceId')) document.getElementById('device-id').value = localStorage.getItem('deviceId');
-            if(localStorage.getItem('contactName')) document.getElementById('contact-name').value = localStorage.getItem('contactName');
-            if(localStorage.getItem('contactPhone')) document.getElementById('contact-phone').value = localStorage.getItem('contactPhone');
-            if(localStorage.getItem('telegramToken')) document.getElementById('telegram-token').value = localStorage.getItem('telegramToken');
-            if(localStorage.getItem('telegramChatId')) document.getElementById('telegram-chatid').value = localStorage.getItem('telegramChatId');
-        });
-
-        settingsForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            // Simpan semua isian form ke localStorage browser
-            localStorage.setItem('elderName', document.getElementById('elder-name').value);
-            localStorage.setItem('deviceId', document.getElementById('device-id').value);
-            localStorage.setItem('contactName', document.getElementById('contact-name').value);
-            localStorage.setItem('contactPhone', document.getElementById('contact-phone').value);
-            localStorage.setItem('telegramToken', document.getElementById('telegram-token').value);
-            localStorage.setItem('telegramChatId', document.getElementById('telegram-chatid').value);
-            
-            // Tampilkan pesan sukses sebentar
-            alertSuccess.classList.remove('hidden');
-            
-            // Hilangkan pesan setelah 3 detik
-            setTimeout(() => {
-                alertSuccess.classList.add('hidden');
-            }, 3000);
-        });
-
-        function prosesLogout() {
-            sessionStorage.removeItem("isLoggedIn");
-            window.location.replace("login.html");
+        // Muat dari localStorage dulu
+        if (localStorage.getItem('eldercat_ambang_cm')) ambangInput.value = localStorage.getItem('eldercat_ambang_cm');
+        if (localStorage.getItem('eldercat_ayunan')) ayunanInput.value = localStorage.getItem('eldercat_ayunan');
+        if (localStorage.getItem('eldercat_tg_token')) tokenInput.value = localStorage.getItem('eldercat_tg_token');
+        if (localStorage.getItem('eldercat_tg_chatid')) chatIdInput.value = localStorage.getItem('eldercat_tg_chatid');
+        if (localStorage.getItem('eldercat_tg_aktif') !== null) {
+            telegramAktifInput.checked = localStorage.getItem('eldercat_tg_aktif') === 'true';
         }
+
+        (async function initSupabasePengaturan() {
+            const sb = window.sb;
+            const dot = document.getElementById('hud-conn-dot');
+            const text = document.getElementById('hud-conn-text');
+            if (!sb) {
+                dot.className = "w-2.5 h-2.5 bg-marioRed inline-block";
+                text.innerText = "OFFLINE";
+                return;
+            }
+
+            try {
+                const [{ data, error }, { data: riwayatRows }] = await Promise.all([
+                    sb.from('eldercat_status').select('*').eq('id', 1).maybeSingle(),
+                    sb.from('eldercat_riwayat').select('*').order('id', { ascending: false }).limit(100)
+                ]);
+                if (error) throw error;
+                dot.className = "w-2.5 h-2.5 bg-marioGreen inline-block animate-pulse";
+                text.innerText = "ONLINE";
+
+                if (data) {
+                    if (data.ambang_cm !== undefined) ambangInput.value = data.ambang_cm;
+                    if (data.ayunan_kincir !== undefined) ayunanInput.value = data.ayunan_kincir;
+                }
+
+                const resetAt = Number(data?.porsi_reset_at || 0);
+                if (Array.isArray(riwayatRows)) {
+                    const todayStr = new Date().toLocaleDateString('id-ID');
+                    const todayFeeds = riwayatRows.filter(i =>
+                        i.aksi === 'BERI_PAKAN' &&
+                        i.tanggal === todayStr &&
+                        Number(i.created_ms || 0) > resetAt
+                    ).length;
+                    document.getElementById('hud-portion-count').innerText = `x${String(todayFeeds).padStart(2, '0')}`;
+                }
+            } catch (err) {
+                console.error("Supabase pengaturan error:", err);
+                dot.className = "w-2.5 h-2.5 bg-marioRed inline-block";
+                text.innerText = "OFFLINE";
+            }
+
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const ambangCm = Number(ambangInput.value) || 11;
+                const ayunan = Number(ayunanInput.value) || 2;
+                const tgToken = tokenInput.value.trim();
+                const tgChatId = chatIdInput.value.trim();
+                const tgAktif = telegramAktifInput.checked;
+
+                localStorage.setItem('eldercat_ambang_cm', String(ambangCm));
+                localStorage.setItem('eldercat_ayunan', String(ayunan));
+                localStorage.setItem('eldercat_tg_token', tgToken);
+                localStorage.setItem('eldercat_tg_chatid', tgChatId);
+                localStorage.setItem('eldercat_tg_aktif', String(tgAktif));
+
+                try {
+                    const { error } = await sb.from('eldercat_status').update({
+                        ambang_cm: ambangCm,
+                        ayunan_kincir: ayunan
+                    }).eq('id', 1);
+                    if (error) throw error;
+
+                    alertSuccess.innerText = "PENGATURAN BERHASIL DISIMPAN KE SUPABASE & LOKAL!";
+                    alertSuccess.classList.remove('hidden');
+                    if (alertTimeout) clearTimeout(alertTimeout);
+                    alertTimeout = setTimeout(() => alertSuccess.classList.add('hidden'), 3500);
+                } catch (err) {
+                    console.error("Gagal menyimpan pengaturan ke Supabase:", err);
+                }
+            });
+        })();
     </script>
 </body>
 </html>
