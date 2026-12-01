@@ -40,7 +40,7 @@ unsigned long waktuTutup = 0;
 
 unsigned long lastSyncMs = 0;
 
-void bacaJarak() {
+float pingSekaliCm() {
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
   digitalWrite(TRIG_PIN, HIGH);
@@ -49,13 +49,26 @@ void bacaJarak() {
 
   long durasi = pulseIn(ECHO_PIN, HIGH, 30000);
   if (durasi == 0) {
-    Serial.println("HC-SR04: gagal membaca jarak");
-  } else {
-    jarak = durasi * 0.0343f / 2.0f;
-    Serial.print("Jarak pakan: ");
-    Serial.print(jarak);
-    Serial.println(" cm");
+    return 99.0f; // Tidak ada pantulan = sangat jauh / mangkok kosong
   }
+  return (durasi * 0.0343f) / 2.0f;
+}
+
+void bacaJarak() {
+  // Ambil median dari 3 pembacaan agar tahan noise/pantulan acak
+  float a = pingSekaliCm();
+  delay(15);
+  float b = pingSekaliCm();
+  delay(15);
+  float c = pingSekaliCm();
+
+  // Cari nilai tengah (median)
+  if ((a <= b && b <= c) || (c <= b && b <= a)) jarak = b;
+  else if ((b <= a && a <= c) || (c <= a && a <= b)) jarak = a;
+  else jarak = c;
+
+  Serial.printf("Jarak pakan: %.1f cm (Ambang: %d cm | %s)\n",
+                jarak, ambangCm, (jarak > 0 && jarak <= ambangCm) ? "ADA SISA" : "KOSONG");
 }
 
 int bacaPersenBaterai() {
