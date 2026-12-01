@@ -72,33 +72,16 @@
     <!-- MARIO GAME HUD NAVIGATION -->
     <header class="mario-hud text-white sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-marioGold border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
-                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="none">
-                        <rect x="2" y="2" width="2" height="3" fill="#000"/>
-                        <rect x="12" y="2" width="2" height="3" fill="#000"/>
-                        <rect x="3" y="4" width="10" height="8" fill="#E52521"/>
-                        <rect x="5" y="6" width="2" height="2" fill="#FFF"/>
-                        <rect x="9" y="6" width="2" height="2" fill="#FFF"/>
-                        <rect x="6" y="7" width="1" height="1" fill="#000"/>
-                        <rect x="10" y="7" width="1" height="1" fill="#000"/>
-                        <rect x="7" y="9" width="2" height="1" fill="#FBD000"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="font-pixel text-[10px] sm:text-sm text-marioGold tracking-wider truncate">ELDERCAT 1-1</div>
-                    <div class="font-retro text-base sm:text-lg text-gray-300 leading-none mt-0.5 truncate">KALIBRASI &amp; PENGATURAN</div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0">
-                <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
-                    <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
-                    <span class="hidden sm:inline">PORSI:</span><span id="hud-portion-count" class="text-marioGold">x00</span>
-                </div>
-                <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
-                    <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
-                    <span id="hud-conn-text">SYNC</span>
+            <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                        <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
+                        <span>PORSI:<span id="hud-portion-count" class="text-marioGold ml-1">x00</span></span>
+                    </div>
+                    <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                        <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
+                        <span id="hud-conn-text">SYNC</span>
+                    </div>
                 </div>
                 <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
                     class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
