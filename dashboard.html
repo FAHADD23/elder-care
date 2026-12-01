@@ -245,7 +245,12 @@
 
                 <div class="w-full mt-6 pt-4 border-t-4 border-black flex flex-wrap justify-between items-center gap-2 text-xs font-retro text-gray-700">
                     <span class="text-xl">Motor: Servo Kincir MG996R</span>
-                    <span class="text-xl">Ayunan/Porsi: <strong id="display-ayunan" class="font-pixel text-xs text-black">2x</strong></span>
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="btn-rename-cat" class="font-pixel text-[9px] px-2.5 py-1.5 bg-white hover:bg-yellow-50 border-2 border-black">
+                            NAMA: <span id="badge-cat-name" class="text-marioRed">KUCING</span> ✎
+                        </button>
+                        <span class="text-xl">Ayunan: <strong id="display-ayunan" class="font-pixel text-xs text-black">2x</strong></span>
+                    </div>
                 </div>
             </section>
 
@@ -424,6 +429,18 @@
                     <li>Beberapa fitur jadwal otomatis, riwayat, dan notifikasi masih dalam tahap uji coba.</li>
                     <li>Tampilan atau data bisa berubah sewaktu-waktu saat perbaikan.</li>
                 </ul>
+            </div>
+
+            <!-- Input Nama Kucing -->
+            <div class="p-4 bg-white border-4 border-black space-y-2">
+                <label for="input-cat-name" class="block font-pixel text-[10px] text-marioBrown">
+                    SIAPA NAMA KUCING KAMU?
+                </label>
+                <input type="text" id="input-cat-name" maxlength="20" placeholder="cth: Mochi / Oyen"
+                    class="w-full px-3 py-2.5 bg-marioCream border-4 border-black font-pixel text-xs focus:outline-none focus:bg-yellow-50">
+                <p class="font-retro text-lg text-gray-600">
+                    Nanti tombol pakan akan bertuliskan <strong>BERI MAKAN &ldquo;[NAMA KUCING]&rdquo;</strong>.
+                </p>
             </div>
 
             <!-- Panel Pilihan Support (Muncul saat tombol Support diklik) -->
@@ -648,6 +665,17 @@
         let currentThresholdCm = Number(localStorage.getItem('eldercat_ambang_cm')) || 11;
         let currentFoodLocked = true;
         let isFeedingInProgress = false;
+        let currentCatName = (localStorage.getItem('eldercat_cat_name') || '').trim();
+
+        function getCatDisplayName() {
+            return currentCatName || 'Kucing';
+        }
+
+        function syncCatNameUI() {
+            const badgeName = document.getElementById('badge-cat-name');
+            if (badgeName) badgeName.innerText = getCatDisplayName().toUpperCase();
+        }
+        syncCatNameUI();
 
         function updateInterlockUI(jarakCm, makananAdaFlag, ambangCm) {
             currentThresholdCm = ambangCm;
@@ -700,8 +728,11 @@
                 btnFeed.className = "question-block animate-float-block w-44 h-44 sm:w-48 sm:h-48 flex flex-col items-center justify-center cursor-pointer mario-btn select-none p-3";
                 if (qFoodImg) qFoodImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain";
                 if (qLockX) qLockX.classList.add('hidden');
-                qLabel.innerText = "BERI MAKAN SEKARANG";
-                helperText.innerText = "Mangkok kosong! Klik Question Block untuk menuangkan pakan.";
+                const namaKucing = getCatDisplayName();
+                qLabel.innerText = currentCatName ? `KASIH MAKAN "${namaKucing.toUpperCase()}"` : "BERI MAKAN SEKARANG";
+                helperText.innerText = currentCatName
+                    ? `Mangkok kosong! Klik tombol untuk kasih makan "${namaKucing}".`
+                    : "Mangkok kosong! Klik tombol makanan untuk menuangkan pakan.";
                 statePill.innerText = "SIAP PAKAN";
                 statePill.className = "font-pixel text-[10px] px-3 py-1.5 bg-marioGreen text-white border-2 border-black";
 
@@ -722,21 +753,38 @@
                 return;
             }
 
-            // Pop-up Pemberitahuan Awal Masuk & Support
+            // Pop-up Pemberitahuan Awal Masuk, Nama Kucing & Support
             const welcomeModal = document.getElementById('welcome-modal');
+            const catNameInput = document.getElementById('input-cat-name');
             const supportPanel = document.getElementById('modal-support-panel');
             const supportCountEl = document.getElementById('modal-support-count');
             const supportThanksEl = document.getElementById('support-thanks-msg');
 
+            if (catNameInput && currentCatName) {
+                catNameInput.value = currentCatName;
+            }
+
             if (welcomeModal && sessionStorage.getItem('eldercat_notice_seen') !== 'true') {
                 welcomeModal.classList.remove('hidden');
             }
+
+            document.getElementById('btn-rename-cat')?.addEventListener('click', () => {
+                if (catNameInput) catNameInput.value = currentCatName;
+                welcomeModal?.classList.remove('hidden');
+                catNameInput?.focus();
+            });
 
             document.getElementById('btn-toggle-support')?.addEventListener('click', () => {
                 supportPanel?.classList.toggle('hidden');
             });
 
             document.getElementById('btn-close-welcome')?.addEventListener('click', () => {
+                if (catNameInput) {
+                    currentCatName = catNameInput.value.trim();
+                    localStorage.setItem('eldercat_cat_name', currentCatName);
+                    syncCatNameUI();
+                    refreshStatusFast();
+                }
                 sessionStorage.setItem('eldercat_notice_seen', 'true');
                 welcomeModal?.classList.add('hidden');
             });
@@ -889,11 +937,12 @@
                     if (updErr) throw updErr;
 
                     const now = new Date();
+                    const namaKucing = getCatDisplayName();
                     const { error: insErr } = await sb.from('eldercat_riwayat').insert({
                         tanggal: now.toLocaleDateString('id-ID'),
                         waktu: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB',
                         aksi: 'BERI_PAKAN',
-                        keterangan: 'Pemberian pakan manual via tombol makanan',
+                        keterangan: currentCatName ? `Pemberian pakan manual untuk ${namaKucing}` : 'Pemberian pakan manual via tombol makanan',
                         jarak_cm: document.getElementById('display-jarak-cm').innerText,
                         status: 'Terkirim ke ESP32',
                         created_ms: Date.now()
@@ -901,7 +950,9 @@
                     if (insErr) throw insErr;
 
                     await refreshAll();
-                    feedback.innerText = "1-UP! PERINTAH PAKAN TERKIRIM KE SUPABASE!";
+                    feedback.innerText = currentCatName
+                        ? `1-UP! "${namaKucing.toUpperCase()}" SUDAH DIKASIH MAKAN!`
+                        : "1-UP! PERINTAH PAKAN TERKIRIM KE SUPABASE!";
                     feedback.className = "w-full mt-4 p-3 border-4 border-black font-pixel text-[10px] sm:text-xs bg-marioGreen text-white";
                 } catch (err) {
                     console.error("Gagal kirim feed_now:", err);
