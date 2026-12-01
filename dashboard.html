@@ -226,6 +226,9 @@
 
                 <!-- Question Block Action Button -->
                 <div class="my-4 flex flex-col items-center">
+                    <p id="feed-cat-prompt" class="font-pixel text-[11px] sm:text-xs text-marioRed mb-4 px-3 py-1.5 bg-marioGold/30 border-2 border-black">
+                        AYOOO KASIH MAKAN KUCINGMU!
+                    </p>
                     <button id="btn-feed-now" type="button" disabled
                         class="question-block-locked w-44 h-44 sm:w-48 sm:h-48 flex flex-col items-center justify-center cursor-not-allowed transition-all duration-150 select-none p-3">
                         <div class="relative flex items-center justify-center">
@@ -673,7 +676,13 @@
 
         function syncCatNameUI() {
             const badgeName = document.getElementById('badge-cat-name');
+            const promptEl = document.getElementById('feed-cat-prompt');
             if (badgeName) badgeName.innerText = getCatDisplayName().toUpperCase();
+            if (promptEl) {
+                promptEl.innerText = currentCatName
+                    ? `AYOOO KASIH MAKAN "${currentCatName.toUpperCase()}"!`
+                    : 'AYOOO KASIH MAKAN KUCINGMU!';
+            }
         }
         syncCatNameUI();
 
