@@ -1,5 +1,5 @@
-// ELDERCAT - SMART CAT FEEDER (ESP32 + HC-SR04 + SERVO + SUPABASE)
-// Pin Hardware: TRIG_PIN = 25, ECHO_PIN = 26, SERVO_PIN = 18, BAT_PIN = 34
+// ELDERCAT - SMART CAT FEEDER (ESP32 + HC-SR04 + SERVO + LED + SUPABASE)
+// Pin Hardware: TRIG_PIN = 25, ECHO_PIN = 26, SERVO_PIN = 19, LED_PIN = 21, BAT_PIN = 34
 // Library: ESP32Servo
 
 #include <WiFi.h>
@@ -18,7 +18,8 @@ const char* SUPABASE_KEY = "sb_publishable_d-Y2aLit5ci8N7ufJZ4TxQ_WQG4ip1v";
 // 3. PIN & PARAMETER SERVO (SESUAI RANGKAIAN)
 #define TRIG_PIN  25
 #define ECHO_PIN  26
-#define SERVO_PIN 18
+#define SERVO_PIN 19
+#define LED_PIN   21
 #define BAT_PIN   34
 
 Servo servoPakan;
@@ -82,10 +83,12 @@ void mulaiBeriPakan(int jumlahAyunan) {
   if (sedangMemberiPakan || menungguJedaTutup) return;
   sisaAyunan = max(1, jumlahAyunan);
   servoPakan.write(POSISI_BUKA);
+  digitalWrite(LED_PIN, HIGH);
   sedangMemberiPakan = true;
   waktuBuka = millis();
   Serial.println("STATUS: Pemberian pakan dimulai");
   Serial.println("Servo: terbuka");
+  Serial.println("LED: menyala");
 }
 
 bool extractJsonBool(const String& json, const String& key, bool fallback) {
@@ -195,6 +198,9 @@ void setup() {
 
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+
   servoPakan.attach(SERVO_PIN);
   servoPakan.write(POSISI_TUTUP);
   digitalWrite(TRIG_PIN, LOW);
@@ -203,7 +209,8 @@ void setup() {
   Serial.println("   ELDERCAT / CATMOS SYSTEM   ");
   Serial.println("==============================");
   Serial.println("Sensor HC-SR04: aktif (TRIG 25, ECHO 26)");
-  Serial.println("Servo (PIN 18): tertutup");
+  Serial.println("Servo (PIN 19): tertutup");
+  Serial.println("LED (PIN 21): siap");
   Serial.println("Ketik P di Serial Monitor atau tekan tombol di Web");
 
   WiFi.mode(WIFI_STA);
@@ -239,9 +246,11 @@ void setup() {
 void loop() {
   if (sedangMemberiPakan && millis() - waktuBuka >= DURASI_BUKA) {
     servoPakan.write(POSISI_TUTUP);
+    digitalWrite(LED_PIN, LOW);
     sedangMemberiPakan = false;
     sisaAyunan--;
     Serial.println("Servo: tertutup");
+    Serial.println("LED: mati");
 
     if (sisaAyunan > 0) {
       menungguJedaTutup = true;
@@ -254,9 +263,11 @@ void loop() {
   if (menungguJedaTutup && millis() - waktuTutup >= 400) {
     menungguJedaTutup = false;
     servoPakan.write(POSISI_BUKA);
+    digitalWrite(LED_PIN, HIGH);
     sedangMemberiPakan = true;
     waktuBuka = millis();
     Serial.println("Servo: terbuka (ayunan berikutnya)");
+    Serial.println("LED: menyala");
   }
 
   if (Serial.available() > 0) {
