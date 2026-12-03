@@ -1,5 +1,5 @@
 // ELDERCAT - SMART CAT FEEDER (ESP32 + HC-SR04 + SERVO + LED + SUPABASE)
-// Pin Hardware: TRIG_PIN = 25, ECHO_PIN = 26, SERVO_PIN = 19, LED_PIN = 21, BAT_PIN = 34
+// Pin Hardware: TRIG_PIN = 26, ECHO_PIN = 25, SERVO_PIN = 19, LED_PIN = 21, BAT_PIN = 34
 // Library: ESP32Servo
 
 #include <WiFi.h>
@@ -16,8 +16,8 @@ const char* SUPABASE_URL = "https://amroatabjplqigpmiyzu.supabase.co";
 const char* SUPABASE_KEY = "sb_publishable_d-Y2aLit5ci8N7ufJZ4TxQ_WQG4ip1v";
 
 // 3. PIN & PARAMETER SERVO (SESUAI RANGKAIAN)
-#define TRIG_PIN  25
-#define ECHO_PIN  26
+#define TRIG_PIN  26
+#define ECHO_PIN  25
 #define SERVO_PIN 19
 #define LED_PIN   21
 #define BAT_PIN   34
@@ -201,14 +201,17 @@ void setup() {
   pinMode(LED_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW);
 
-  servoPakan.attach(SERVO_PIN);
+  ESP32PWM::allocateTimer(0);
+  ESP32PWM::allocateTimer(1);
+  servoPakan.setPeriodHertz(50);
+  servoPakan.attach(SERVO_PIN, 500, 2400);
   servoPakan.write(POSISI_TUTUP);
   digitalWrite(TRIG_PIN, LOW);
 
   Serial.println("==============================");
   Serial.println("   ELDERCAT / CATMOS SYSTEM   ");
   Serial.println("==============================");
-  Serial.println("Sensor HC-SR04: aktif (TRIG 25, ECHO 26)");
+  Serial.println("Sensor HC-SR04: aktif (TRIG 26, ECHO 25)");
   Serial.println("Servo (PIN 19): tertutup");
   Serial.println("LED (PIN 21): siap");
   Serial.println("Ketik P di Serial Monitor atau tekan tombol di Web");

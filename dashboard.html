@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="i18n.js"></script>
 
     <script>
         tailwind.config = {
@@ -142,41 +143,45 @@
     <!-- MARIO GAME HUD NAVIGATION -->
     <header class="mario-hud text-white sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            <!-- HUD Left: Portion Counter & Connection + Mobile Menu -->
+            <!-- HUD Left: Portion Counter & Connection + Language + Mobile Menu -->
             <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0 w-full md:w-auto justify-between md:justify-start">
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-3">
                     <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
-                        <span>PORSI:<span id="hud-portion-count" class="text-marioGold ml-1">x00</span></span>
+                        <span data-i18n="hud_porsi">PORSI:</span><span id="hud-portion-count" class="text-marioGold ml-1">x00</span>
                     </div>
                     <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
                         <span id="hud-conn-text">SYNC</span>
                     </div>
+                    <div class="flex items-center border-2 border-black bg-gray-900 text-[8px] sm:text-[9px]">
+                        <button type="button" id="lang-btn-id" onclick="setLang('id')" class="px-2 py-1 bg-marioGold text-black font-bold">ID</button>
+                        <button type="button" id="lang-btn-en" onclick="setLang('en')" class="px-2 py-1 bg-gray-800 text-gray-300">EN</button>
+                    </div>
                 </div>
                 <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
-                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu" data-i18n="hud_menu">
                     MENU
                 </button>
             </div>
 
             <!-- HUD Right: Desktop Nav Links -->
             <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
-                <a href="dashboard.html" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">DASHBOARD</a>
-                <a href="status.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
-                <a href="riwayat.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
-                <a href="pengaturan.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
-                <a href="tentang.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
+                <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">DASHBOARD</a>
+                <a href="status.html" data-i18n="nav_status" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
+                <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
+                <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
+                <a href="tentang.html" data-i18n="nav_tentang" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
             </nav>
         </div>
 
         <!-- Mobile Dropdown Nav -->
         <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
-            <a href="dashboard.html" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">DASHBOARD</a>
-            <a href="status.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
-            <a href="riwayat.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
-            <a href="pengaturan.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
-            <a href="tentang.html" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
+            <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">DASHBOARD</a>
+            <a href="status.html" data-i18n="nav_status" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
+            <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
+            <a href="tentang.html" data-i18n="nav_about_mobile" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
         </nav>
     </header>
 
@@ -189,10 +194,10 @@
                 <img src="asset/kucing.png" alt="ElderCat" class="w-8 h-8 object-contain shrink-0" style="image-rendering: pixelated;">
                 <p class="font-retro text-xl text-gray-800 leading-snug">
                     <strong class="font-pixel text-[10px] text-marioRed mr-1">ELDERCAT:</strong>
-                    Pemberi pakan kucing pintar IoT dengan sensor anti-sisa makanan.
+                    <span data-i18n="info_short">Pemberi pakan kucing pintar IoT dengan sensor anti-sisa makanan.</span>
                 </p>
             </div>
-            <a href="tentang.html" class="mario-btn bg-marioGold text-black font-pixel text-[9px] px-3 py-2 text-center shrink-0">
+            <a href="tentang.html" data-i18n="info_more" class="mario-btn bg-marioGold text-black font-pixel text-[9px] px-3 py-2 text-center shrink-0">
                 MAU TAU LEBIH BANYAK? &rarr;
             </a>
         </div>
@@ -204,11 +209,11 @@
                     !
                 </div>
                 <div class="flex-1">
-                    <h2 class="font-pixel text-xs sm:text-sm leading-relaxed">
+                    <h2 data-i18n="interlock_title" class="font-pixel text-xs sm:text-sm leading-relaxed">
                         PERINGATAN! SISA MAKANAN MASIH ADA DI MANGKOK — BUANG MAKANAN LAMA DULU!
                     </h2>
                     <p class="font-retro text-xl mt-1 text-yellow-100">
-                        Tombol pemberian makan dikunci otomatis oleh sensor ultrasonik HC-SR04 (Jarak: <span id="banner-jarak">--</span> cm &le; Ambang: <span id="banner-ambang">11</span> cm).
+                        <span data-i18n="interlock_desc_pre">Tombol pemberian makan dikunci otomatis oleh sensor ultrasonik HC-SR04 (Jarak:</span> <span id="banner-jarak">--</span> <span data-i18n="interlock_desc_mid">cm &le; Ambang:</span> <span id="banner-ambang">11</span> cm).
                     </p>
                 </div>
             </div>
@@ -220,8 +225,8 @@
             <!-- CARD KIRI: QUESTION BLOCK FEEDER CONTROL (7 cols) -->
             <section class="lg:col-span-7 mario-card p-6 sm:p-8 flex flex-col items-center justify-between text-center">
                 <div class="w-full flex justify-between items-center border-b-4 border-black pb-4 mb-6">
-                    <span class="font-pixel text-xs sm:text-sm text-gray-900">KONTROL PAKAN UTAMA</span>
-                    <span id="feeder-state-pill" class="font-pixel text-[10px] px-3 py-1.5 bg-gray-200 border-2 border-black">MEMUAT...</span>
+                    <span data-i18n="main_ctrl_title" class="font-pixel text-xs sm:text-sm text-gray-900">KONTROL PAKAN UTAMA</span>
+                    <span id="feeder-state-pill" data-i18n="state_loading" class="font-pixel text-[10px] px-3 py-1.5 bg-gray-200 border-2 border-black">MEMUAT...</span>
                 </div>
 
                 <!-- Question Block Action Button -->
@@ -247,12 +252,12 @@
                 <div id="feed-feedback" class="hidden w-full mt-4 p-3 border-4 border-black font-pixel text-[10px] sm:text-xs"></div>
 
                 <div class="w-full mt-6 pt-4 border-t-4 border-black flex flex-wrap justify-between items-center gap-2 text-xs font-retro text-gray-700">
-                    <span class="text-xl">Motor: Servo Kincir MG996R</span>
+                    <span data-i18n="motor_label" class="text-xl">Motor: Servo Kincir MG996R</span>
                     <div class="flex items-center gap-3">
                         <button type="button" id="btn-rename-cat" class="font-pixel text-[9px] px-2.5 py-1.5 bg-white hover:bg-yellow-50 border-2 border-black">
-                            NAMA: <span id="badge-cat-name" class="text-marioRed">KUCING</span> ✎
+                            <span data-i18n="nama_prefix">NAMA:</span> <span id="badge-cat-name" class="text-marioRed">KUCING</span> ✎
                         </button>
-                        <span class="text-xl">Ayunan: <strong id="display-ayunan" class="font-pixel text-xs text-black">2x</strong></span>
+                        <span class="text-xl"><span data-i18n="ayunan_label">Ayunan:</span> <strong id="display-ayunan" class="font-pixel text-xs text-black">2x</strong></span>
                     </div>
                 </div>
             </section>
@@ -263,7 +268,7 @@
                 <!-- Status Mangkok Real-time -->
                 <div class="mario-card p-6">
                     <div class="flex justify-between items-center border-b-4 border-black pb-3 mb-4">
-                        <h3 class="font-pixel text-xs text-gray-900">STATUS MANGKOK (HC-SR04)</h3>
+                        <h3 data-i18n="bowl_card_title" class="font-pixel text-xs text-gray-900">STATUS MANGKOK (HC-SR04)</h3>
                     </div>
 
                     <div class="flex items-center gap-4 p-4 bg-white border-4 border-black mb-4">
@@ -277,18 +282,18 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <div id="bowl-status-title" class="font-pixel text-xs sm:text-sm text-gray-500">MEMUAT...</div>
-                            <p id="bowl-status-desc" class="font-retro text-xl text-gray-700 mt-1">Membaca data Firebase</p>
+                            <div id="bowl-status-title" data-i18n="bowl_loading" class="font-pixel text-xs sm:text-sm text-gray-500">MEMUAT...</div>
+                            <p id="bowl-status-desc" data-i18n="bowl_reading" class="font-retro text-xl text-gray-700 mt-1">Membaca data...</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="p-3 bg-white border-4 border-black">
-                            <div class="font-pixel text-[9px] text-gray-500 mb-2">JARAK SENSOR</div>
+                            <div data-i18n="sensor_dist_label" class="font-pixel text-[9px] text-gray-500 mb-2">JARAK SENSOR</div>
                             <div id="display-jarak-cm" class="font-pixel text-lg text-gray-900">-- cm</div>
                         </div>
                         <div class="p-3 bg-white border-4 border-black">
-                            <div class="font-pixel text-[9px] text-gray-500 mb-2">AMBANG BATAS</div>
+                            <div data-i18n="threshold_label" class="font-pixel text-[9px] text-gray-500 mb-2">AMBANG BATAS</div>
                             <div id="display-ambang-cm" class="font-pixel text-lg text-marioBrown">11 cm</div>
                         </div>
                     </div>
@@ -297,21 +302,21 @@
                 <!-- Status Baterai & ESP32 Singkat -->
                 <div class="mario-card p-6">
                     <div class="flex justify-between items-center border-b-4 border-black pb-3 mb-4">
-                        <h3 class="font-pixel text-xs text-gray-900">DAYA & PERANGKAT</h3>
-                        <a href="status.html" class="font-pixel text-[9px] text-marioRed hover:underline">DETAIL &rarr;</a>
+                        <h3 data-i18n="power_card_title" class="font-pixel text-xs text-gray-900">DAYA & PERANGKAT</h3>
+                        <a href="status.html" data-i18n="detail_link" class="font-pixel text-[9px] text-marioRed hover:underline">DETAIL &rarr;</a>
                     </div>
 
                     <div class="space-y-3">
                         <div class="flex justify-between items-center">
-                            <span class="font-retro text-xl">Baterai Li-ion 18650:</span>
+                            <span data-i18n="bat_label" class="font-retro text-xl">Baterai Li-ion 18650:</span>
                             <span id="dash-baterai" class="font-pixel text-xs text-marioGreen">--%</span>
                         </div>
                         <div class="w-full h-5 bg-gray-200 border-4 border-black overflow-hidden">
                             <div id="dash-baterai-bar" class="h-full bg-marioGreen transition-all duration-300" style="width: 0%;"></div>
                         </div>
                         <div class="flex justify-between items-center pt-1">
-                            <span class="font-retro text-xl">Interlock Keamanan:</span>
-                            <span id="dash-interlock-badge" class="font-pixel text-[10px] px-2 py-1 bg-gray-200 border-2 border-black">STANDBY</span>
+                            <span data-i18n="interlock_label" class="font-retro text-xl">Interlock Keamanan:</span>
+                            <span id="dash-interlock-badge" data-i18n="interlock_standby" class="font-pixel text-[10px] px-2 py-1 bg-gray-200 border-2 border-black">STANDBY</span>
                         </div>
                     </div>
                 </div>
@@ -323,27 +328,27 @@
         <section class="mario-card p-6 sm:p-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-black pb-4 mb-6">
                 <div>
-                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">JADWAL MAKAN OTOMATIS HARIAN</h2>
-                    <p class="font-retro text-xl text-gray-600 mt-1">Atur waktu pakan otomatis (Pagi, Siang, Sore, Malam) ke Firebase</p>
+                    <h2 data-i18n="sched_title" class="font-pixel text-xs sm:text-sm text-gray-900">JADWAL MAKAN OTOMATIS HARIAN</h2>
+                    <p data-i18n="sched_sub" class="font-retro text-xl text-gray-600 mt-1">Atur waktu pakan otomatis (Pagi, Siang, Sore, Malam) ke Supabase</p>
                 </div>
-                <button id="btn-save-schedule" type="button"
+                <button id="btn-save-schedule" type="button" data-i18n="sched_save"
                     class="mario-btn bg-marioGreen text-white font-pixel text-[10px] px-4 py-3.5 w-full sm:w-auto shrink-0">
                     SIMPAN JADWAL
                 </button>
             </div>
 
-            <div id="schedule-alert" class="hidden mb-4 p-3 bg-emerald-100 border-4 border-black font-pixel text-[10px] text-emerald-900">
-                JADWAL OTOMATIS BERHASIL DISIMPAN KE FIREBASE!
+            <div id="schedule-alert" data-i18n="sched_saved" class="hidden mb-4 p-3 bg-emerald-100 border-4 border-black font-pixel text-[10px] text-emerald-900">
+                JADWAL OTOMATIS BERHASIL DISIMPAN KE SUPABASE!
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Pagi -->
                 <div class="p-4 bg-white border-4 border-black space-y-3">
                     <div class="flex justify-between items-center">
-                        <span class="font-pixel text-xs text-marioBrown">PAGI</span>
+                        <span data-i18n="sched_pagi" class="font-pixel text-xs text-marioBrown">PAGI</span>
                         <label class="inline-flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" id="sched-pagi-on" checked class="w-4 h-4 accent-marioGreen">
-                            <span class="font-retro text-lg">Aktif</span>
+                            <span data-i18n="sched_active" class="font-retro text-lg">Aktif</span>
                         </label>
                     </div>
                     <input type="time" id="sched-pagi-time" value="07:00" class="w-full px-3 py-2 border-4 border-black font-pixel text-xs bg-marioCream">
@@ -352,10 +357,10 @@
                 <!-- Siang -->
                 <div class="p-4 bg-white border-4 border-black space-y-3">
                     <div class="flex justify-between items-center">
-                        <span class="font-pixel text-xs text-marioBrown">SIANG</span>
+                        <span data-i18n="sched_siang" class="font-pixel text-xs text-marioBrown">SIANG</span>
                         <label class="inline-flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" id="sched-siang-on" checked class="w-4 h-4 accent-marioGreen">
-                            <span class="font-retro text-lg">Aktif</span>
+                            <span data-i18n="sched_active" class="font-retro text-lg">Aktif</span>
                         </label>
                     </div>
                     <input type="time" id="sched-siang-time" value="12:00" class="w-full px-3 py-2 border-4 border-black font-pixel text-xs bg-marioCream">
@@ -364,10 +369,10 @@
                 <!-- Sore -->
                 <div class="p-4 bg-white border-4 border-black space-y-3">
                     <div class="flex justify-between items-center">
-                        <span class="font-pixel text-xs text-marioBrown">SORE</span>
+                        <span data-i18n="sched_sore" class="font-pixel text-xs text-marioBrown">SORE</span>
                         <label class="inline-flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" id="sched-sore-on" checked class="w-4 h-4 accent-marioGreen">
-                            <span class="font-retro text-lg">Aktif</span>
+                            <span data-i18n="sched_active" class="font-retro text-lg">Aktif</span>
                         </label>
                     </div>
                     <input type="time" id="sched-sore-time" value="17:00" class="w-full px-3 py-2 border-4 border-black font-pixel text-xs bg-marioCream">
@@ -376,10 +381,10 @@
                 <!-- Malam -->
                 <div class="p-4 bg-white border-4 border-black space-y-3">
                     <div class="flex justify-between items-center">
-                        <span class="font-pixel text-xs text-marioBrown">MALAM</span>
+                        <span data-i18n="sched_malam" class="font-pixel text-xs text-marioBrown">MALAM</span>
                         <label class="inline-flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" id="sched-malam-on" class="w-4 h-4 accent-marioGreen">
-                            <span class="font-retro text-lg">Aktif</span>
+                            <span data-i18n="sched_active" class="font-retro text-lg">Aktif</span>
                         </label>
                     </div>
                     <input type="time" id="sched-malam-time" value="20:00" class="w-full px-3 py-2 border-4 border-black font-pixel text-xs bg-marioCream">
@@ -415,64 +420,64 @@
             <div class="flex items-center justify-between border-b-4 border-black pb-3 gap-2">
                 <div class="flex items-center gap-2.5">
                     <img src="asset/kucing.png" alt="ElderCat" class="w-8 h-8 object-contain" style="image-rendering: pixelated;">
-                    <h2 class="font-pixel text-xs sm:text-sm text-marioRed">INFO &amp; PERHATIAN!</h2>
+                    <h2 data-i18n="modal_title" class="font-pixel text-xs sm:text-sm text-marioRed">INFO &amp; PERHATIAN!</h2>
                 </div>
                 <span class="font-pixel text-[8px] px-2 py-1 bg-marioGold border-2 border-black">BETA v1.0</span>
             </div>
 
             <div class="space-y-3 font-retro text-xl text-gray-800 leading-snug">
-                <p>
+                <p data-i18n-html="modal_p1">
                     Halo! Selamat datang di <strong>ElderCat — Smart Cat Feeder</strong>.
                 </p>
-                <p>
+                <p data-i18n-html="modal_p2">
                     Saat ini web dan alat prototipe kami masih dalam tahap pengembangan, sehingga <strong>masih banyak kendala</strong> yang mungkin ditemui, antara lain:
                 </p>
                 <ul class="list-disc pl-5 space-y-1 text-gray-700">
-                    <li>Koneksi &amp; pembacaan sensor ESP32 kadang belum stabil.</li>
-                    <li>Beberapa fitur jadwal otomatis, riwayat, dan notifikasi masih dalam tahap uji coba.</li>
-                    <li>Tampilan atau data bisa berubah sewaktu-waktu saat perbaikan.</li>
+                    <li data-i18n="modal_li1">Koneksi &amp; pembacaan sensor ESP32 kadang belum stabil.</li>
+                    <li data-i18n="modal_li2">Beberapa fitur jadwal otomatis, riwayat, dan notifikasi masih dalam tahap uji coba.</li>
+                    <li data-i18n="modal_li3">Tampilan atau data bisa berubah sewaktu-waktu saat perbaikan.</li>
                 </ul>
             </div>
 
             <!-- Input Nama Kucing -->
             <div class="p-4 bg-white border-4 border-black space-y-2">
-                <label for="input-cat-name" class="block font-pixel text-[10px] text-marioBrown">
+                <label for="input-cat-name" data-i18n="modal_cat_q" class="block font-pixel text-[10px] text-marioBrown">
                     SIAPA NAMA KUCING KAMU?
                 </label>
-                <input type="text" id="input-cat-name" maxlength="20" placeholder="cth: Mochi / Oyen"
+                <input type="text" id="input-cat-name" maxlength="20" data-i18n-ph="modal_cat_ph" placeholder="cth: Mochi / Oyen"
                     class="w-full px-3 py-2.5 bg-marioCream border-4 border-black font-pixel text-xs focus:outline-none focus:bg-yellow-50">
-                <p class="font-retro text-lg text-gray-600">
+                <p data-i18n-html="modal_cat_hint" class="font-retro text-lg text-gray-600">
                     Nanti tombol pakan akan bertuliskan <strong>BERI MAKAN &ldquo;[NAMA KUCING]&rdquo;</strong>.
                 </p>
             </div>
 
             <!-- Panel Pilihan Support (Muncul saat tombol Support diklik) -->
             <div id="modal-support-panel" class="hidden p-4 bg-white border-4 border-black space-y-3">
-                <div class="font-pixel text-[10px] text-marioBrown">DUKUNG PROYEK ELDERCAT (PKE UNS):</div>
-                <p class="font-retro text-xl text-gray-700">
+                <div data-i18n="modal_sup_title" class="font-pixel text-[10px] text-marioBrown">DUKUNG PROYEK ELDERCAT (PKE UNS):</div>
+                <p data-i18n-html="modal_sup_desc" class="font-retro text-xl text-gray-700">
                     Beri dukungan <strong>1-UP</strong> untuk menyemangati tim kami, atau kenalan dengan tim pembuatnya!
                 </p>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="btn-give-support"
                         class="mario-btn bg-marioRed text-white font-pixel text-[9px] px-3 py-2.5 flex-1">
-                        KIRIM 1-UP SUPPORT ♥ (<span id="modal-support-count">0</span>)
+                        <span data-i18n="modal_sup_btn">KIRIM 1-UP SUPPORT ♥</span> (<span id="modal-support-count">0</span>)
                     </button>
-                    <a href="tentang.html"
+                    <a href="tentang.html" data-i18n="modal_team_btn"
                         class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2.5 text-center">
                         LIHAT TIM PKE
                     </a>
                 </div>
-                <p id="support-thanks-msg" class="hidden font-pixel text-[9px] text-marioGreen">
+                <p id="support-thanks-msg" data-i18n="modal_sup_thanks" class="hidden font-pixel text-[9px] text-marioGreen">
                     TERIMA KASIH ATAS DUKUNGANNYA! +1 UP!
                 </p>
             </div>
 
             <div class="pt-2 flex flex-col sm:flex-row gap-3">
-                <button type="button" id="btn-toggle-support"
+                <button type="button" id="btn-toggle-support" data-i18n="modal_btn_support"
                     class="mario-btn bg-marioGold text-black font-pixel text-[10px] px-4 py-3 flex-1">
                     PILIHAN SUPPORT ♥
                 </button>
-                <button type="button" id="btn-close-welcome"
+                <button type="button" id="btn-close-welcome" data-i18n="modal_btn_ok"
                     class="mario-btn bg-marioGreen text-white font-pixel text-[10px] px-4 py-3 flex-1">
                     MENGERTI &amp; LANJUT &rarr;
                 </button>
@@ -680,8 +685,8 @@
             if (badgeName) badgeName.innerText = getCatDisplayName().toUpperCase();
             if (promptEl) {
                 promptEl.innerText = currentCatName
-                    ? `AYOOO KASIH MAKAN "${currentCatName.toUpperCase()}"!`
-                    : 'AYOOO KASIH MAKAN KUCINGMU!';
+                    ? window.t('prompt_named', { name: currentCatName.toUpperCase() })
+                    : window.t('prompt_default');
             }
         }
         syncCatNameUI();
@@ -718,17 +723,17 @@
                 btnFeed.className = "question-block-locked w-44 h-44 sm:w-48 sm:h-48 flex flex-col items-center justify-center cursor-not-allowed transition-all duration-150 select-none p-3";
                 if (qFoodImg) qFoodImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain grayscale opacity-50";
                 if (qLockX) qLockX.classList.remove('hidden');
-                qLabel.innerText = "TERKUNCI (SISA PAKAN)";
-                helperText.innerText = "Buang sisa makanan lama terlebih dahulu untuk membuka kunci.";
-                statePill.innerText = "TERKUNCI";
+                qLabel.innerText = window.t('btn_locked');
+                helperText.innerText = window.t('helper_locked');
+                statePill.innerText = window.t('state_locked');
                 statePill.className = "font-pixel text-[10px] px-3 py-1.5 bg-marioRed text-white border-2 border-black";
 
                 bowlIconBox.className = "w-14 h-14 bg-marioRed/20 border-4 border-black flex items-center justify-center shrink-0";
                 bowlFoodPixels.classList.remove('hidden');
-                bowlTitle.innerText = "SISA MAKANAN TERDETEKSI";
+                bowlTitle.innerText = window.t('bowl_leftover_title');
                 bowlTitle.className = "font-pixel text-xs text-marioRed";
-                bowlDesc.innerText = "Mangkok masih terisi (wajib dibersihkan)";
-                interlockBadge.innerText = "TERKUNCI";
+                bowlDesc.innerText = window.t('bowl_leftover_desc');
+                interlockBadge.innerText = window.t('interlock_locked');
                 interlockBadge.className = "font-pixel text-[10px] px-2 py-1 bg-marioRed text-white border-2 border-black";
             } else {
                 banner.classList.add('hidden');
@@ -738,19 +743,21 @@
                 if (qFoodImg) qFoodImg.className = "w-20 h-20 sm:w-24 sm:h-24 object-contain";
                 if (qLockX) qLockX.classList.add('hidden');
                 const namaKucing = getCatDisplayName();
-                qLabel.innerText = currentCatName ? `KASIH MAKAN "${namaKucing.toUpperCase()}"` : "BERI MAKAN SEKARANG";
+                qLabel.innerText = currentCatName
+                    ? window.t('btn_feed_named', { name: namaKucing.toUpperCase() })
+                    : window.t('btn_feed_default');
                 helperText.innerText = currentCatName
-                    ? `Mangkok kosong! Klik tombol untuk kasih makan "${namaKucing}".`
-                    : "Mangkok kosong! Klik tombol makanan untuk menuangkan pakan.";
-                statePill.innerText = "SIAP PAKAN";
+                    ? window.t('helper_empty_named', { name: namaKucing })
+                    : window.t('helper_empty_default');
+                statePill.innerText = window.t('state_ready');
                 statePill.className = "font-pixel text-[10px] px-3 py-1.5 bg-marioGreen text-white border-2 border-black";
 
                 bowlIconBox.className = "w-14 h-14 bg-marioGreen/20 border-4 border-black flex items-center justify-center shrink-0";
                 bowlFoodPixels.classList.add('hidden');
-                bowlTitle.innerText = "MANGKOK KOSONG";
+                bowlTitle.innerText = window.t('bowl_empty_title');
                 bowlTitle.className = "font-pixel text-xs text-marioGreen";
-                bowlDesc.innerText = "Bersih & siap menerima porsi baru";
-                interlockBadge.innerText = "AMAN (TERBUKA)";
+                bowlDesc.innerText = window.t('bowl_empty_desc');
+                interlockBadge.innerText = window.t('interlock_open');
                 interlockBadge.className = "font-pixel text-[10px] px-2 py-1 bg-marioGreen text-white border-2 border-black";
             }
         }
@@ -909,6 +916,10 @@
 
             await refreshAll();
             setInterval(refreshStatusFast, 700);
+            window.onLangChange = () => {
+                syncCatNameUI();
+                refreshStatusFast();
+            };
 
             sb.channel('eldercat-dashboard-rt')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'eldercat_status' }, () => refreshAll())

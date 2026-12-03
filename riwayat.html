@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="i18n.js"></script>
 
     <script>
         tailwind.config = {
@@ -73,37 +74,41 @@
     <header class="mario-hud text-white sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0 w-full md:w-auto justify-between md:justify-start">
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-3">
                     <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
-                        <span>PORSI:<span id="hud-portion-count" class="text-marioGold ml-1">x00</span></span>
+                        <span data-i18n="hud_porsi">PORSI:</span><span id="hud-portion-count" class="text-marioGold ml-1">x00</span>
                     </div>
                     <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
                         <span id="hud-conn-text">SYNC</span>
                     </div>
+                    <div class="flex items-center border-2 border-black bg-gray-900 text-[8px] sm:text-[9px]">
+                        <button type="button" id="lang-btn-id" onclick="setLang('id')" class="px-2 py-1 bg-marioGold text-black font-bold">ID</button>
+                        <button type="button" id="lang-btn-en" onclick="setLang('en')" class="px-2 py-1 bg-gray-800 text-gray-300">EN</button>
+                    </div>
                 </div>
                 <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
-                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu" data-i18n="hud_menu">
                     MENU
                 </button>
             </div>
 
             <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
-                <a href="dashboard.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
-                <a href="status.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
-                <a href="riwayat.html" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">RIWAYAT</a>
-                <a href="pengaturan.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
-                <a href="tentang.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
+                <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
+                <a href="status.html" data-i18n="nav_status" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
+                <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">RIWAYAT</a>
+                <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
+                <a href="tentang.html" data-i18n="nav_tentang" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
             </nav>
         </div>
 
         <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
-            <a href="dashboard.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
-            <a href="status.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
-            <a href="riwayat.html" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">RIWAYAT</a>
-            <a href="pengaturan.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
-            <a href="tentang.html" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
+            <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
+            <a href="status.html" data-i18n="nav_status" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
+            <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
+            <a href="tentang.html" data-i18n="nav_about_mobile" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
         </nav>
     </header>
 
@@ -113,25 +118,25 @@
         <section class="mario-card p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-black pb-4 mb-5">
                 <div>
-                    <h1 class="font-pixel text-xs sm:text-sm text-gray-900">LOG PEMBERIAN PAKAN &amp; PERINGATAN SISA</h1>
-                    <p class="font-retro text-xl text-gray-600 mt-1">Catatan aktivitas langsung dari Firebase Realtime Database (/eldercat/riwayat)</p>
+                    <h1 data-i18n="rw_title" class="font-pixel text-xs sm:text-sm text-gray-900">LOG PEMBERIAN PAKAN &amp; PERINGATAN SISA</h1>
+                    <p data-i18n="rw_sub" class="font-retro text-xl text-gray-600 mt-1">Catatan aktivitas langsung dari Supabase (eldercat_riwayat)</p>
                 </div>
                 <div class="flex flex-wrap gap-2 font-pixel text-[9px]">
-                    <button type="button" onclick="setFilter('ALL')" id="filter-ALL" class="mario-btn px-3 py-2 bg-marioGold text-black">SEMUA</button>
-                    <button type="button" onclick="setFilter('BERI_PAKAN')" id="filter-BERI_PAKAN" class="mario-btn px-3 py-2 bg-white text-black">PAKAN</button>
-                    <button type="button" onclick="setFilter('PERINGATAN_SISA')" id="filter-PERINGATAN_SISA" class="mario-btn px-3 py-2 bg-white text-black">SISA MAKANAN</button>
-                    <button type="button" id="btn-reset-porsi" class="mario-btn px-3 py-2 bg-marioRed text-white">RESET PORSI</button>
+                    <button type="button" onclick="setFilter('ALL')" id="filter-ALL" data-i18n="rw_all" class="mario-btn px-3 py-2 bg-marioGold text-black">SEMUA</button>
+                    <button type="button" onclick="setFilter('BERI_PAKAN')" id="filter-BERI_PAKAN" data-i18n="rw_feed" class="mario-btn px-3 py-2 bg-white text-black">PAKAN</button>
+                    <button type="button" onclick="setFilter('PERINGATAN_SISA')" id="filter-PERINGATAN_SISA" data-i18n="rw_leftover" class="mario-btn px-3 py-2 bg-white text-black">SISA MAKANAN</button>
+                    <button type="button" id="btn-reset-porsi" data-i18n="rw_reset" class="mario-btn px-3 py-2 bg-marioRed text-white">RESET PORSI</button>
                 </div>
             </div>
 
-            <div id="reset-porsi-alert" class="hidden mb-4 p-3 bg-emerald-100 border-4 border-black font-pixel text-[9px] sm:text-[10px] text-emerald-900">
+            <div id="reset-porsi-alert" data-i18n="rw_reset_ok" class="hidden mb-4 p-3 bg-emerald-100 border-4 border-black font-pixel text-[9px] sm:text-[10px] text-emerald-900">
                 HITUNGAN PORSI ATAS BERHASIL DIRESET KE x00! DATA RIWAYAT TETAP TERSIMPAN.
             </div>
 
             <!-- Mobile Card List -->
             <div id="riwayat-mobile-list" class="sm:hidden space-y-3">
-                <div class="p-4 bg-white border-4 border-black text-center font-retro text-xl text-gray-500">
-                    Memuat riwayat dari Firebase...
+                <div data-i18n="rw_loading" class="p-4 bg-white border-4 border-black text-center font-retro text-xl text-gray-500">
+                    Memuat riwayat dari Supabase...
                 </div>
             </div>
 
@@ -140,16 +145,16 @@
                 <table class="w-full text-left border-collapse">
                     <thead class="bg-gray-900 text-marioGold font-pixel text-[9px] sm:text-[10px]">
                         <tr>
-                            <th class="px-4 py-3 border-b-4 border-black">TANGGAL / WAKTU</th>
-                            <th class="px-4 py-3 border-b-4 border-black">KATEGORI</th>
-                            <th class="px-4 py-3 border-b-4 border-black">KETERANGAN</th>
-                            <th class="px-4 py-3 border-b-4 border-black">JARAK</th>
-                            <th class="px-4 py-3 border-b-4 border-black">STATUS</th>
+                            <th data-i18n="rw_col_time" class="px-4 py-3 border-b-4 border-black">TANGGAL / WAKTU</th>
+                            <th data-i18n="rw_col_cat" class="px-4 py-3 border-b-4 border-black">KATEGORI</th>
+                            <th data-i18n="rw_col_desc" class="px-4 py-3 border-b-4 border-black">KETERANGAN</th>
+                            <th data-i18n="rw_col_dist" class="px-4 py-3 border-b-4 border-black">JARAK</th>
+                            <th data-i18n="rw_col_stat" class="px-4 py-3 border-b-4 border-black">STATUS</th>
                         </tr>
                     </thead>
                     <tbody id="riwayat-tbody" class="divide-y-2 divide-gray-200 font-retro text-xl">
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-gray-500">Memuat riwayat dari Firebase...</td>
+                            <td colspan="5" data-i18n="rw_loading" class="px-4 py-8 text-center text-gray-500">Memuat riwayat dari Supabase...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -217,7 +222,7 @@
                 const badgeClass = isWarning
                     ? 'bg-marioRed text-white'
                     : 'bg-marioGreen text-white';
-                const kategoriLabel = isWarning ? 'PERINGATAN SISA' : 'BERI PAKAN';
+                const kategoriLabel = isWarning ? window.t('rw_badge_warn') : window.t('rw_badge_feed');
 
                 return `
                     <tr class="hover:bg-marioCream">
@@ -236,7 +241,7 @@
                 mobileList.innerHTML = filtered.map((item) => {
                     const isWarning = item.aksi === 'PERINGATAN_SISA';
                     const badgeClass = isWarning ? 'bg-marioRed text-white' : 'bg-marioGreen text-white';
-                    const kategoriLabel = isWarning ? 'PERINGATAN SISA' : 'BERI PAKAN';
+                    const kategoriLabel = isWarning ? window.t('rw_badge_warn') : window.t('rw_badge_feed');
 
                     return `
                         <div class="p-3.5 bg-white border-4 border-black space-y-2">
@@ -313,6 +318,7 @@
 
             await refreshRiwayat();
             setInterval(refreshRiwayat, 5000);
+            window.onLangChange = () => renderTable();
 
             sb.channel('eldercat-riwayat-rt')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'eldercat_riwayat' }, () => refreshRiwayat())

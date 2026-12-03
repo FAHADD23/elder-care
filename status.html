@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="i18n.js"></script>
 
     <script>
         tailwind.config = {
@@ -64,37 +65,41 @@
     <header class="mario-hud text-white sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0 w-full md:w-auto justify-between md:justify-start">
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-3">
                     <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
-                        <span>PORSI:<span id="hud-portion-count" class="text-marioGold ml-1">x00</span></span>
+                        <span data-i18n="hud_porsi">PORSI:</span><span id="hud-portion-count" class="text-marioGold ml-1">x00</span>
                     </div>
                     <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
                         <span id="hud-conn-text">SYNC</span>
                     </div>
+                    <div class="flex items-center border-2 border-black bg-gray-900 text-[8px] sm:text-[9px]">
+                        <button type="button" id="lang-btn-id" onclick="setLang('id')" class="px-2 py-1 bg-marioGold text-black font-bold">ID</button>
+                        <button type="button" id="lang-btn-en" onclick="setLang('en')" class="px-2 py-1 bg-gray-800 text-gray-300">EN</button>
+                    </div>
                 </div>
                 <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
-                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu">
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu" data-i18n="hud_menu">
                     MENU
                 </button>
             </div>
 
             <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
-                <a href="dashboard.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
-                <a href="status.html" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">STATUS</a>
-                <a href="riwayat.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
-                <a href="pengaturan.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
-                <a href="tentang.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
+                <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
+                <a href="status.html" data-i18n="nav_status" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">STATUS</a>
+                <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
+                <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
+                <a href="tentang.html" data-i18n="nav_tentang" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
             </nav>
         </div>
 
         <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
-            <a href="dashboard.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
-            <a href="status.html" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">STATUS</a>
-            <a href="riwayat.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
-            <a href="pengaturan.html" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
-            <a href="tentang.html" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
+            <a href="dashboard.html" data-i18n="nav_dashboard" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
+            <a href="status.html" data-i18n="nav_status" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">STATUS</a>
+            <a href="riwayat.html" data-i18n="nav_riwayat" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan.html" data-i18n="nav_pengaturan" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
+            <a href="tentang.html" data-i18n="nav_about_mobile" class="col-span-2 px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">APA ITU ELDERCAT?</a>
         </nav>
     </header>
 
@@ -106,8 +111,8 @@
             <!-- CARD 1: BATERAI LI-ION 18650 (IKON HATI / NYAWA MARIO) -->
             <section class="mario-card p-6 space-y-4">
                 <div class="flex justify-between items-center border-b-4 border-black pb-3">
-                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">BATERAI LI-ION 18650</h2>
-                    <span id="bat-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
+                    <h2 data-i18n="st_bat_title" class="font-pixel text-xs sm:text-sm text-gray-900">BATERAI LI-ION 18650</h2>
+                    <span id="bat-status-badge" data-i18n="state_loading" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
                 </div>
 
                 <!-- Mario Hearts Row -->
@@ -123,7 +128,7 @@
                     <div id="status-baterai-bar" class="h-full bg-marioGreen transition-all duration-300" style="width: 0%;"></div>
                 </div>
 
-                <p class="font-retro text-xl text-gray-700">
+                <p data-i18n="st_bat_desc" class="font-retro text-xl text-gray-700">
                     Sumber daya utama modul ESP32 &amp; Servo. Isi ulang daya jika nyawa tersisa 1 hati (&lt; 20%).
                 </p>
             </section>
@@ -131,25 +136,25 @@
             <!-- CARD 2: STATUS WI-FI ESP32 -->
             <section class="mario-card p-6 space-y-4">
                 <div class="flex justify-between items-center border-b-4 border-black pb-3">
-                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">WI-FI &amp; KONEKSI ESP32</h2>
+                    <h2 data-i18n="st_wifi_title" class="font-pixel text-xs sm:text-sm text-gray-900">WI-FI &amp; KONEKSI ESP32</h2>
                     <span id="wifi-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">SYNC...</span>
                 </div>
 
                 <div class="space-y-3 bg-white border-4 border-black p-4">
                     <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
-                        <span class="font-retro text-xl text-gray-600">Status Server Firebase:</span>
-                        <span id="wifi-firebase-state" class="font-pixel text-[10px] text-gray-700">Menghubungkan...</span>
+                        <span data-i18n="st_wifi_server" class="font-retro text-xl text-gray-600">Status Server:</span>
+                        <span id="wifi-firebase-state" class="font-pixel text-[10px] text-gray-700">...</span>
                     </div>
                     <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
-                        <span class="font-retro text-xl text-gray-600">SSID Jaringan:</span>
+                        <span data-i18n="st_wifi_ssid" class="font-retro text-xl text-gray-600">SSID Jaringan:</span>
                         <span id="wifi-ssid" class="font-pixel text-[10px] text-gray-900">ElderCat_WiFi</span>
                     </div>
                     <div class="flex justify-between items-center border-b-2 border-dashed border-gray-300 pb-2">
-                        <span class="font-retro text-xl text-gray-600">Kekuatan Sinyal (RSSI):</span>
+                        <span data-i18n="st_wifi_rssi" class="font-retro text-xl text-gray-600">Kekuatan Sinyal (RSSI):</span>
                         <span id="wifi-rssi" class="font-pixel text-[10px] text-marioGreen">-62 dBm</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="font-retro text-xl text-gray-600">Mikrokontroler:</span>
+                        <span data-i18n="st_wifi_mcu" class="font-retro text-xl text-gray-600">Mikrokontroler:</span>
                         <span class="font-pixel text-[10px] text-gray-900">ESP32 DevKit</span>
                     </div>
                 </div>
@@ -158,30 +163,30 @@
             <!-- CARD 3: SENSOR ULTRASONIK HC-SR04 -->
             <section class="mario-card p-6 space-y-4">
                 <div class="flex justify-between items-center border-b-4 border-black pb-3">
-                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">SENSOR ULTRASONIK HC-SR04</h2>
-                    <span id="sensor-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
+                    <h2 data-i18n="st_us_title" class="font-pixel text-xs sm:text-sm text-gray-900">SENSOR ULTRASONIK HC-SR04</h2>
+                    <span id="sensor-status-badge" data-i18n="state_loading" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">MEMUAT</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
                     <div class="p-3 sm:p-4 bg-white border-4 border-black text-center">
-                        <div class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">PEMBACAAN JARAK</div>
+                        <div data-i18n="st_us_read" class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">PEMBACAAN JARAK</div>
                         <div id="status-jarak-cm" class="font-pixel text-base sm:text-2xl text-gray-900">-- cm</div>
                     </div>
                     <div class="p-3 sm:p-4 bg-white border-4 border-black text-center">
-                        <div class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">AMBANG INTERLOCK</div>
+                        <div data-i18n="st_us_thresh" class="font-pixel text-[8px] sm:text-[9px] text-gray-500 mb-2">AMBANG INTERLOCK</div>
                         <div id="status-ambang-cm" class="font-pixel text-base sm:text-2xl text-marioBrown">11 cm</div>
                     </div>
                 </div>
 
-                <p id="sensor-detail-text" class="font-retro text-xl text-gray-700 bg-white border-4 border-black p-3">
-                    Menunggu pembacaan jarak mangkok dari Firebase...
+                <p id="sensor-detail-text" data-i18n="st_us_wait" class="font-retro text-xl text-gray-700 bg-white border-4 border-black p-3">
+                    Menunggu pembacaan jarak mangkok...
                 </p>
             </section>
 
             <!-- CARD 4: MOTOR SERVO KINCIR MG996R -->
             <section class="mario-card p-6 space-y-4">
                 <div class="flex justify-between items-center border-b-4 border-black pb-3">
-                    <h2 class="font-pixel text-xs sm:text-sm text-gray-900">SERVO KINCIR MG996R</h2>
+                    <h2 data-i18n="st_servo_title" class="font-pixel text-xs sm:text-sm text-gray-900">SERVO KINCIR MG996R</h2>
                     <span id="servo-status-badge" class="font-pixel text-[10px] px-2.5 py-1 bg-gray-200 border-2 border-black">SIAGA</span>
                 </div>
 
@@ -196,14 +201,14 @@
                         </svg>
                     </div>
                     <div>
-                        <div id="servo-state-title" class="font-pixel text-xs text-gray-900">SIAGA (STANDBY)</div>
-                        <p id="servo-state-desc" class="font-retro text-xl text-gray-700 mt-1">Siap berputar saat tombol pakan ditekan.</p>
+                        <div id="servo-state-title" data-i18n="st_servo_standby" class="font-pixel text-xs text-gray-900">SIAGA (STANDBY)</div>
+                        <p id="servo-state-desc" data-i18n="st_servo_standby_desc" class="font-retro text-xl text-gray-700 mt-1">Siap berputar saat tombol pakan ditekan.</p>
                     </div>
                 </div>
 
                 <div class="flex justify-between items-center bg-white border-4 border-black p-3">
-                    <span class="font-retro text-xl text-gray-600">Kalibrasi Ayunan per Porsi:</span>
-                    <span id="status-ayunan" class="font-pixel text-xs text-black">2x Ayunan</span>
+                    <span data-i18n="st_servo_cal" class="font-retro text-xl text-gray-600">Kalibrasi Ayunan per Porsi:</span>
+                    <span id="status-ayunan" class="font-pixel text-xs text-black">2x</span>
                 </div>
             </section>
 
@@ -384,6 +389,7 @@
 
             await refreshStatus();
             setInterval(refreshStatus, 1500);
+            window.onLangChange = () => refreshStatus();
 
             sb.channel('eldercat-status-rt')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'eldercat_status' }, () => refreshStatus())
