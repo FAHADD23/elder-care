@@ -74,9 +74,14 @@
                         <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-yellow-400 inline-block"></span>
                         <span id="hud-conn-text">SYNC</span>
                     </div>
-                    <div class="flex items-center border-2 border-black bg-gray-900 text-[8px] sm:text-[9px]">
-                        <button type="button" id="lang-btn-id" onclick="setLang('id')" class="px-2 py-1 bg-marioGold text-black font-bold">ID</button>
-                        <button type="button" id="lang-btn-en" onclick="setLang('en')" class="px-2 py-1 bg-gray-800 text-gray-300">EN</button>
+                    <div class="flex items-center border-2 border-black bg-gray-900">
+                        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language"
+                            class="bg-marioGold text-black font-pixel text-[8px] sm:text-[9px] px-2 py-1 focus:outline-none cursor-pointer">
+                            <option value="en">EN ▾</option>
+                            <option value="id">ID ▾</option>
+                            <option value="ar">AR ▾</option>
+                            <option value="he">HE ▾</option>
+                        </select>
                     </div>
                 </div>
                 <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
