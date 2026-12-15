@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=dashboard.html">
+    <meta http-equiv="refresh" content="0; url=dashboard">
     <title>ElderCat — Smart Cat Feeder</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script>
-        window.location.replace("dashboard.html");
+        window.location.replace(window.location.protocol === "file:" ? "dashboard.html" : "dashboard");
     </script>
     <style>
         body {
@@ -56,7 +56,7 @@
     <div class="mario-card">
         <p style="font-size: 14px; margin: 0 0 12px 0; color: #E52521;">ELDERCAT WORLD 1-1</p>
         <p style="font-family: 'VT323', monospace; font-size: 22px; margin: 0;">Memuat kontrol pakan kucing pintar...</p>
-        <a href="dashboard.html" class="mario-btn">BUKA DASHBOARD</a>
+        <a href="dashboard" class="mario-btn">BUKA DASHBOARD</a>
     </div>
 </body>
 </html>

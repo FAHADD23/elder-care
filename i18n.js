@@ -1,5 +1,11 @@
 // ElderCat Multilingual Switcher (EN default, ID, AR, HE)
 (function () {
+    // Hapus ekstensi .html dari address bar saat diakses via HTTP/HTTPS (GitHub Pages)
+    if (window.location.protocol !== 'file:' && window.location.pathname.endsWith('.html')) {
+        const cleanPath = window.location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') || '/';
+        window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
+    }
+
     const DICT = {
         en: {
             nav_dashboard: "DASHBOARD",
