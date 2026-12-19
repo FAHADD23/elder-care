@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="i18n.js"></script>
+    <script src="i18n.js?v=2.1"></script>
 
     <script>
         tailwind.config = {
@@ -248,7 +248,7 @@
     <div id="priority-alert-banner" class="hidden fixed top-0 left-0 right-0 z-[9999] bg-marioRed text-white border-b-4 border-black px-4 py-2.5 shadow-lg">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 font-pixel text-[9px] sm:text-[10px]">
-                <span class="px-2 py-0.5 bg-marioGold text-black border-2 border-black">ALERT</span>
+                <span class="px-2 py-0.5 bg-marioGold text-black border-2 border-black">PERINGATAN</span>
                 <span id="priority-alert-text" data-i18n="pet_alert_leftover">Sensor mendeteksi sisa pakan di mangkok ElderCat (Interlock aktif).</span>
             </div>
             <a href="dashboard" class="shrink-0 px-2.5 py-1 bg-white text-black border-2 border-black font-pixel text-[8px] sm:text-[9px]">DASHBOARD →</a>
@@ -266,7 +266,7 @@
                     </div>
                     <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
                         <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-marioGreen inline-block"></span>
-                        <span id="hud-conn-text">LOCAL</span>
+                        <span id="hud-conn-text" data-i18n="pet_hud_local">LOKAL</span>
                     </div>
                     <div class="flex items-center border-2 border-black bg-gray-900">
                         <select id="lang-select" onchange="setLang(this.value)" aria-label="Language"
@@ -316,9 +316,9 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="font-pixel text-xs sm:text-sm text-gray-900">
-                            <span data-i18n="pet_title">MINI VIRTUAL PET</span> — <span id="pet-name-display" class="text-marioRed">MOCHI</span>
+                            <span data-i18n="pet_title">KUCING VIRTUAL</span> — <span id="pet-name-display" class="text-marioRed">MOCHI</span>
                         </h1>
-                        <span class="font-pixel text-[8px] px-2 py-0.5 bg-marioGreen text-white border-2 border-black">OFFLINE SAVE</span>
+                        <span data-i18n="pet_offline_badge" class="font-pixel text-[8px] px-2 py-0.5 bg-marioGreen text-white border-2 border-black">SIMPAN LOKAL</span>
                     </div>
                     <p data-i18n="pet_subtitle" class="font-retro text-xl text-gray-600 leading-tight mt-0.5">
                         Rawat kucing virtualmu di sela memantau ElderCat! Semua progres tersimpan otomatis di browser.
@@ -329,11 +329,11 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="btn-daily-checkin"
                     class="mario-btn bg-marioGold text-black font-pixel text-[9px] px-3 py-2">
-                    <span data-i18n="pet_daily_btn">★ CHECK-IN HARIAN (+25)</span>
+                    <span data-i18n="pet_daily_btn">★ ABSEN HARIAN (+25)</span>
                 </button>
                 <button type="button" id="btn-toggle-sound"
                     class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2" aria-label="Toggle Sound">
-                    🔊 SFX: ON
+                    🔊 SUARA: NYALA
                 </button>
                 <button type="button" id="btn-rename-pet"
                     class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2" data-i18n="pet_rename_btn">
@@ -380,12 +380,12 @@
                         <!-- Default: Kardus Sederhana -->
                         <div id="bed-default" class="w-24 h-10 bg-amber-600 border-4 border-black relative">
                             <div class="absolute -top-2 left-1 right-1 h-3 bg-amber-300 border-2 border-black"></div>
-                            <span class="font-pixel text-[6px] text-black absolute bottom-1 left-2">KARDUS</span>
+                            <span data-i18n="pet_bed_default" class="font-pixel text-[6px] text-black absolute bottom-1 left-2">KARDUS</span>
                         </div>
                         <!-- Upgrade: Kasur Mewah -->
                         <div id="bed-luxury" class="hidden w-28 h-12 bg-marioRed border-4 border-black rounded-t-xl relative">
                             <div class="absolute top-1 left-2 right-2 h-5 bg-marioGold border-2 border-black rounded-t-lg"></div>
-                            <span class="font-pixel text-[6px] text-white absolute bottom-1 left-3">VIP BED ★</span>
+                            <span data-i18n="pet_bed_vip" class="font-pixel text-[6px] text-white absolute bottom-1 left-3">KASUR VIP ★</span>
                         </div>
                     </div>
 
@@ -397,7 +397,7 @@
                             <span class="w-2.5 h-2.5 bg-amber-800 border border-black inline-block"></span>
                         </div>
                         <div class="w-16 h-7 bg-marioRed border-4 border-black rounded-b-lg flex items-center justify-center">
-                            <span class="font-pixel text-[6px] text-white">FOOD</span>
+                            <span data-i18n="pet_bowl_label" class="font-pixel text-[6px] text-white">PAKAN</span>
                         </div>
                     </div>
 
@@ -505,21 +505,21 @@
                         <div class="grid grid-cols-3 gap-2">
                             <button type="button" data-food="dry"
                                 class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
-                                <div class="font-pixel text-[8px] text-gray-900">DRY FOOD</div>
-                                <div class="font-retro text-lg text-marioGreen leading-none">+18 Lapar</div>
-                                <div class="font-pixel text-[7px] text-gray-600">GRATIS</div>
+                                <div data-i18n="pet_food_dry" class="font-pixel text-[8px] text-gray-900">PAKAN KERING</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+18 <span data-i18n="pet_food_hunger_unit">Lapar</span></div>
+                                <div data-i18n="pet_food_free" class="font-pixel text-[7px] text-gray-600">GRATIS</div>
                             </button>
                             <button type="button" data-food="fish"
                                 class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
-                                <div class="font-pixel text-[8px] text-gray-900">IKAN</div>
-                                <div class="font-retro text-lg text-marioGreen leading-none">+35 Lapar</div>
-                                <div class="font-pixel text-[7px] text-marioBrown">5 KOIN</div>
+                                <div data-i18n="pet_food_fish" class="font-pixel text-[8px] text-gray-900">IKAN SEGAR</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+35 <span data-i18n="pet_food_hunger_unit">Lapar</span></div>
+                                <div class="font-pixel text-[7px] text-marioBrown">5 <span data-i18n="pet_coin_unit">KOIN</span></div>
                             </button>
                             <button type="button" data-food="wet"
                                 class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
-                                <div class="font-pixel text-[8px] text-gray-900">WET FOOD</div>
-                                <div class="font-retro text-lg text-marioGreen leading-none">+50 Lapar</div>
-                                <div class="font-pixel text-[7px] text-marioBrown">10 KOIN</div>
+                                <div data-i18n="pet_food_wet" class="font-pixel text-[8px] text-gray-900">PAKAN BASAH</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+50 <span data-i18n="pet_food_hunger_unit">Lapar</span></div>
+                                <div class="font-pixel text-[7px] text-marioBrown">10 <span data-i18n="pet_coin_unit">KOIN</span></div>
                             </button>
                         </div>
                     </div>
@@ -831,16 +831,22 @@
                 zzzEl.classList.toggle('hidden', !state.sleeping);
                 actorEl.classList.toggle('cat-sleeping', state.sleeping);
                 actorEl.classList.toggle('cat-tired', !state.sleeping && (state.hunger < 25 || state.energy < 20));
-                document.getElementById('sleep-btn-label').textContent = state.sleeping ? 'NYALAKAN LAMPU' : 'MATIKAN LAMPU';
+                document.getElementById('sleep-btn-label').textContent = state.sleeping
+                    ? (window.t ? window.t('pet_btn_wake') : 'NYALAKAN LAMPU')
+                    : (window.t ? window.t('pet_btn_sleep') : 'MATIKAN LAMPU');
 
                 // Sound toggle
-                document.getElementById('btn-toggle-sound').textContent = state.soundOn ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+                document.getElementById('btn-toggle-sound').textContent = state.soundOn
+                    ? (window.t ? window.t('pet_sfx_on') : '🔊 SUARA: NYALA')
+                    : (window.t ? window.t('pet_sfx_off') : '🔇 SUARA: MATI');
 
                 // Daily check-in button
                 const checkinBtn = document.getElementById('btn-daily-checkin');
                 const claimedToday = state.lastCheckin === todayKey();
                 checkinBtn.disabled = claimedToday;
-                checkinBtn.textContent = claimedToday ? '✓ CHECK-IN SELESAI' : '★ CHECK-IN HARIAN (+25)';
+                checkinBtn.textContent = claimedToday
+                    ? (window.t ? window.t('pet_daily_done') : '✓ SUDAH ABSEN')
+                    : (window.t ? window.t('pet_daily_btn') : '★ ABSEN HARIAN (+25)');
 
                 // Aksesori & Skin
                 document.getElementById('acc-hat').classList.toggle('hidden', state.equipped.head !== 'hat');
@@ -902,7 +908,7 @@
                     state.owned.push(item.id);
                     state.equipped[item.slot] = item.id;
                     playSfx('coin');
-                    spawnParticle('NEW!', '#FBD000');
+                    spawnParticle('BARU!', '#FBD000');
                     showBubble(`YEAY! ${item.name.toUpperCase()}!`);
                 }
                 saveState();
@@ -1189,6 +1195,10 @@
             applyOfflineProgress();
             renderStats();
             renderShop();
+            window.onLangChange = () => {
+                renderStats();
+                renderShop();
+            };
         })();
     </script>
 </body>

@@ -81,9 +81,14 @@
             modal_whatsnew_title: "★ WHAT'S NEW IN v2.1:",
             modal_new0: '<strong>Mini Virtual Pet Cat (<a href="cat" class="underline text-marioRed">/cat</a>)</strong>: feed, pet, play yarn/laser, earn coins &amp; buy accessories!',
             pet_coins_hud: "COINS:",
+            pet_hud_local: "LOCAL",
+            pet_offline_badge: "LOCAL SAVE",
             pet_title: "MINI VIRTUAL PET",
             pet_subtitle: "Care for your virtual cat while monitoring ElderCat! All progress is saved locally in your browser.",
             pet_daily_btn: "★ DAILY CHECK-IN (+25)",
+            pet_daily_done: "✓ CHECKED IN",
+            pet_sfx_on: "🔊 SOUND: ON",
+            pet_sfx_off: "🔇 SOUND: OFF",
             pet_rename_btn: "✎ NAME",
             pet_stat_hunger: "HUNGER",
             pet_stat_happy: "HAPPINESS",
@@ -91,8 +96,18 @@
             pet_actions_title: "CARE ACTIONS",
             pet_tap_hint: "Tap cat to pet ♥",
             pet_feed_label: "FEED CAT:",
+            pet_food_dry: "DRY FOOD",
+            pet_food_fish: "FISH",
+            pet_food_wet: "WET FOOD",
+            pet_food_free: "FREE",
+            pet_food_hunger_unit: "Hunger",
+            pet_coin_unit: "COINS",
+            pet_bowl_label: "FOOD",
+            pet_bed_default: "BOX",
+            pet_bed_vip: "VIP BED ★",
             pet_btn_pet: "PET CAT",
             pet_btn_sleep: "LIGHTS OFF",
+            pet_btn_wake: "LIGHTS ON",
             pet_btn_yarn: "YARN BALL",
             pet_btn_laser: "LASER PLAY",
             pet_shop_title: "ACCESSORY SHOP",
@@ -193,7 +208,7 @@
         },
         id: {
             nav_dashboard: "DASHBOARD",
-            nav_pet: "VIRTUAL PET",
+            nav_pet: "KUCING VIRTUAL",
             nav_status: "STATUS",
             nav_riwayat: "RIWAYAT",
             nav_pengaturan: "PENGATURAN",
@@ -263,20 +278,35 @@
             modal_title: "INFO & UPDATE v2.1!",
             modal_p1: "Halo! Selamat datang di <strong>ElderCat v2.1 — Smart Cat Feeder</strong>.",
             modal_whatsnew_title: "★ YANG BARU DI v2.1:",
-            modal_new0: '<strong>Mini Virtual Pet Kucing (<a href="cat" class="underline text-marioRed">/cat</a>)</strong>: pelihara, kasih makan, elus, main bola/laser, kumpulkan koin &amp; beli aksesori!',
+            modal_new0: '<strong>Kucing Virtual (<a href="cat" class="underline text-marioRed">/cat</a>)</strong>: pelihara, kasih makan, elus, main bola/laser, kumpulkan koin &amp; beli aksesori!',
             pet_coins_hud: "KOIN:",
-            pet_title: "MINI VIRTUAL PET",
+            pet_hud_local: "LOKAL",
+            pet_offline_badge: "SIMPAN LOKAL",
+            pet_title: "KUCING VIRTUAL",
             pet_subtitle: "Rawat kucing virtualmu di sela memantau ElderCat! Semua progres tersimpan otomatis di browser.",
-            pet_daily_btn: "★ CHECK-IN HARIAN (+25)",
+            pet_daily_btn: "★ ABSEN HARIAN (+25)",
+            pet_daily_done: "✓ SUDAH ABSEN",
+            pet_sfx_on: "🔊 SUARA: NYALA",
+            pet_sfx_off: "🔇 SUARA: MATI",
             pet_rename_btn: "✎ NAMA",
             pet_stat_hunger: "LAPAR",
             pet_stat_happy: "SENANG",
             pet_stat_energy: "ENERGI",
             pet_actions_title: "AKSI PERAWATAN",
-            pet_tap_hint: "Tap kucing untuk elus ♥",
+            pet_tap_hint: "Ketuk kucing untuk elus ♥",
             pet_feed_label: "KASIH MAKAN:",
+            pet_food_dry: "PAKAN KERING",
+            pet_food_fish: "IKAN SEGAR",
+            pet_food_wet: "PAKAN BASAH",
+            pet_food_free: "GRATIS",
+            pet_food_hunger_unit: "Lapar",
+            pet_coin_unit: "KOIN",
+            pet_bowl_label: "PAKAN",
+            pet_bed_default: "KARDUS",
+            pet_bed_vip: "KASUR VIP ★",
             pet_btn_pet: "ELUS KUCING",
             pet_btn_sleep: "MATIKAN LAMPU",
+            pet_btn_wake: "NYALAKAN LAMPU",
             pet_btn_yarn: "BOLA BENANG",
             pet_btn_laser: "MAIN LASER",
             pet_shop_title: "TOKO AKSESORI",
@@ -774,12 +804,14 @@
 
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
-            el.innerText = window.t(key);
+            const val = window.t(key);
+            if (val !== key) el.innerText = val;
         });
 
         document.querySelectorAll('[data-i18n-html]').forEach((el) => {
             const key = el.getAttribute('data-i18n-html');
-            el.innerHTML = window.t(key);
+            const val = window.t(key);
+            if (val !== key) el.innerHTML = val;
         });
 
         document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
