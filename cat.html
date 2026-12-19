@@ -823,6 +823,22 @@
                 }
             }
 
+            // Preload sprite tidur agar pergantian mata tertutup instan tanpa kedip
+            ['asset/kucing-tidur.png', 'asset/kucing-2-tidur.png'].forEach((src) => {
+                const pre = new Image();
+                pre.src = src;
+            });
+
+            function updateCatSprite(forceBlink = false) {
+                const isCat2 = state.equipped.skin === 'skin_cat2';
+                const closed = state.sleeping || forceBlink;
+                if (isCat2) {
+                    petImgEl.src = closed ? 'asset/kucing-2-tidur.png' : 'asset/kucing-2.png';
+                } else {
+                    petImgEl.src = closed ? 'asset/kucing-tidur.png' : 'asset/kucing.png';
+                }
+            }
+
             // Elemen DOM
             const roomEl = document.getElementById('pet-room');
             const actorEl = document.getElementById('pet-actor');
@@ -954,7 +970,7 @@
                 document.getElementById('acc-bowtie').classList.toggle('hidden', state.equipped.neck !== 'bowtie');
                 document.getElementById('bed-default').classList.toggle('hidden', state.equipped.bed === 'luxury_bed');
                 document.getElementById('bed-luxury').classList.toggle('hidden', state.equipped.bed !== 'luxury_bed');
-                petImgEl.src = state.equipped.skin === 'skin_cat2' ? 'asset/kucing-2.png' : 'asset/kucing.png';
+                updateCatSprite(false);
             }
 
             function renderShop() {
@@ -1306,6 +1322,15 @@
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'hidden') saveState();
             });
+
+            // Animasi berkedip alami sesekali saat bangun
+            setInterval(() => {
+                if (state.sleeping || isBusyAction) return;
+                updateCatSprite(true);
+                setTimeout(() => {
+                    if (!state.sleeping) updateCatSprite(false);
+                }, 170);
+            }, 4600);
 
             // Inisialisasi awal & pulihkan posisi terakhir kucing
             applyOfflineProgress();
