@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCat — Mini Virtual Pet Kucing (World 1-1)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="i18n.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        marioSky: '#5C94FC',
+                        marioRed: '#E52521',
+                        marioGold: '#FBD000',
+                        marioGreen: '#43B047',
+                        marioBrown: '#9C5A25',
+                        marioCream: '#FFFDF5'
+                    },
+                    fontFamily: {
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                        retro: ['"VT323"', 'monospace'],
+                        sans: ['"Poppins"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #5C94FC;
+            background-image: url('asset/bg-mario.jpg');
+            image-rendering: pixelated;
+            background-size: cover;
+            background-position: bottom center;
+            background-attachment: fixed;
+        }
+        .mario-card {
+            background-color: #FFFDF5;
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+        }
+        @media (min-width: 640px) {
+            .mario-card {
+                box-shadow: 6px 6px 0px #000000;
+            }
+        }
+        .mario-hud {
+            background-color: #111827;
+            border-bottom: 4px solid #000000;
+            box-shadow: 0px 4px 0px rgba(0, 0, 0, 0.35);
+        }
+        .mario-btn {
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .mario-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #000000;
+        }
+        .mario-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Ruangan Virtual Pet */
+        .pet-room {
+            position: relative;
+            height: 310px;
+            border: 4px solid #000;
+            background: linear-gradient(180deg, #9AD0FF 0%, #C8E7FF 58%, #E6C79C 58%, #D4AA70 100%);
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+            transition: filter 0.4s ease, background 0.4s ease;
+        }
+        @media (min-width: 640px) {
+            .pet-room {
+                height: 360px;
+            }
+        }
+        .pet-room.room-night {
+            background: linear-gradient(180deg, #16213E 0%, #1F2F56 58%, #4A3B2C 58%, #35291E 100%);
+        }
+        .room-floor-grid {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 42%;
+            background-image:
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 44px),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 28px);
+            border-top: 4px solid #000;
+            pointer-events: none;
+        }
+        .room-window {
+            position: absolute;
+            top: 22px;
+            left: 24px;
+            width: 82px;
+            height: 68px;
+            border: 4px solid #000;
+            background: #7EC8FF;
+            box-shadow: inset 0 0 0 4px #FFFDF5;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .pet-room.room-night .room-window {
+            background: #0F172A;
+        }
+        .room-window::before,
+        .room-window::after {
+            content: '';
+            position: absolute;
+            background: #000;
+        }
+        .room-window::before {
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            transform: translateX(-50%);
+        }
+        .room-window::after {
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            transform: translateY(-50%);
+        }
+
+        /* Karakter Kucing */
+        #pet-actor {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            width: 104px;
+            height: 104px;
+            transform: translateX(-50%);
+            transition: left 0.85s ease-in-out, bottom 0.35s ease;
+            cursor: pointer;
+            z-index: 20;
+        }
+        #pet-sprite-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.2s ease;
+        }
+        #pet-actor.facing-left #pet-sprite-wrap {
+            transform: scaleX(-1);
+        }
+        #pet-actor.cat-walking #pet-img {
+            animation: catWalkBob 0.32s steps(2) infinite;
+        }
+        #pet-actor.cat-eating #pet-img {
+            animation: catEatBob 0.3s ease-in-out infinite;
+        }
+        #pet-actor.cat-happy #pet-img {
+            animation: catJump 0.42s ease-out;
+        }
+        #pet-actor.cat-sleeping #pet-img {
+            animation: catBreathe 2.2s ease-in-out infinite;
+            filter: brightness(0.9);
+        }
+        #pet-actor.cat-tired #pet-img {
+            filter: saturate(0.65);
+        }
+
+        @keyframes catWalkBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes catEatBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(5px) rotate(-6deg); }
+        }
+        @keyframes catJump {
+            0% { transform: translateY(0); }
+            40% { transform: translateY(-22px) scale(1.06); }
+            100% { transform: translateY(0); }
+        }
+        @keyframes catBreathe {
+            0%, 100% { transform: scaleY(1) translateY(0); }
+            50% { transform: scaleY(0.95) translateY(3px); }
+        }
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+            100% { opacity: 0; transform: translate(-50%, -48px) scale(1.25); }
+        }
+        .float-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 35;
+            font-family: 'Press Start 2P', monospace;
+            animation: floatUpFade 0.95s ease-out forwards;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .zzz-float {
+            position: absolute;
+            top: -12px;
+            right: 4px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #FBD000;
+            text-shadow: 2px 2px 0 #000;
+            animation: floatUpFade 1.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        /* Bola benang & laser */
+        #yarn-ball {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, #FF6B6B, #E52521 65%, #8B0000);
+            border: 3px solid #000;
+            bottom: 34px;
+            left: 20%;
+            z-index: 18;
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.3s ease;
+        }
+        #laser-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #FF1E1E;
+            box-shadow: 0 0 10px 4px rgba(255, 30, 30, 0.85);
+            pointer-events: none;
+            z-index: 30;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-900 font-sans flex flex-col overflow-x-hidden">
+
+    <!-- SAFETY-FIRST PRIORITY ALERT BANNER (Z-INDEX TERTINGGI, READ-ONLY) -->
+    <div id="priority-alert-banner" class="hidden fixed top-0 left-0 right-0 z-[9999] bg-marioRed text-white border-b-4 border-black px-4 py-2.5 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 font-pixel text-[9px] sm:text-[10px]">
+                <span class="px-2 py-0.5 bg-marioGold text-black border-2 border-black">ALERT</span>
+                <span id="priority-alert-text" data-i18n="pet_alert_leftover">Sensor mendeteksi sisa pakan di mangkok ElderCat (Interlock aktif).</span>
+            </div>
+            <a href="dashboard" class="shrink-0 px-2.5 py-1 bg-white text-black border-2 border-black font-pixel text-[8px] sm:text-[9px]">DASHBOARD →</a>
+        </div>
+    </div>
+
+    <!-- MARIO GAME HUD NAVIGATION -->
+    <header class="mario-hud text-white sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 font-pixel text-[9px] sm:text-xs shrink-0 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-1.5 sm:gap-3">
+                    <div class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                        <span class="inline-block w-3 h-3.5 bg-marioGold border-2 border-black rounded-sm"></span>
+                        <span data-i18n="pet_coins_hud">KOIN:</span><span id="hud-coin-count" class="text-marioGold ml-1">0</span>
+                    </div>
+                    <div id="hud-conn-badge" class="flex items-center gap-1.5 bg-black/50 px-2 sm:px-3 py-1.5 sm:py-2 border-2 border-white/20">
+                        <span id="hud-conn-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-marioGreen inline-block"></span>
+                        <span id="hud-conn-text">LOCAL</span>
+                    </div>
+                    <div class="flex items-center border-2 border-black bg-gray-900">
+                        <select id="lang-select" onchange="setLang(this.value)" aria-label="Language"
+                            class="bg-marioGold text-black font-pixel text-[8px] sm:text-[9px] px-2 py-1 focus:outline-none cursor-pointer">
+                            <option value="en">EN ▾</option>
+                            <option value="id">ID ▾</option>
+                            <option value="ar">AR ▾</option>
+                            <option value="he">HE ▾</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')"
+                    class="md:hidden px-2.5 py-1.5 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]" aria-label="Menu" data-i18n="hud_menu">
+                    MENU
+                </button>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
+                <a href="dashboard" data-i18n="nav_dashboard" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">DASHBOARD</a>
+                <a href="cat" data-i18n="nav_pet" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">VIRTUAL PET</a>
+                <a href="status" data-i18n="nav_status" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
+                <a href="riwayat" data-i18n="nav_riwayat" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
+                <a href="pengaturan" data-i18n="nav_pengaturan" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
+                <a href="tentang" data-i18n="nav_tentang" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">TENTANG</a>
+            </nav>
+        </div>
+
+        <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
+            <a href="dashboard" data-i18n="nav_dashboard" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">DASHBOARD</a>
+            <a href="cat" data-i18n="nav_pet" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">VIRTUAL PET</a>
+            <a href="status" data-i18n="nav_status" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
+            <a href="riwayat" data-i18n="nav_riwayat" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
+            <a href="pengaturan" data-i18n="nav_pengaturan" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
+            <a href="tentang" data-i18n="nav_tentang" class="px-3 py-3 text-center bg-gray-800 text-marioGold border-2 border-black">TENTANG</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 space-y-6">
+
+        <!-- TOP HEADER CARD -->
+        <section class="mario-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-marioGold border-4 border-black flex items-center justify-center shrink-0">
+                    <img src="asset/kucing.png" alt="Pet" class="w-9 h-9 object-contain" style="image-rendering: pixelated;">
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-pixel text-xs sm:text-sm text-gray-900">
+                            <span data-i18n="pet_title">MINI VIRTUAL PET</span> — <span id="pet-name-display" class="text-marioRed">MOCHI</span>
+                        </h1>
+                        <span class="font-pixel text-[8px] px-2 py-0.5 bg-marioGreen text-white border-2 border-black">OFFLINE SAVE</span>
+                    </div>
+                    <p data-i18n="pet_subtitle" class="font-retro text-xl text-gray-600 leading-tight mt-0.5">
+                        Rawat kucing virtualmu di sela memantau ElderCat! Semua progres tersimpan otomatis di browser.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-daily-checkin"
+                    class="mario-btn bg-marioGold text-black font-pixel text-[9px] px-3 py-2">
+                    <span data-i18n="pet_daily_btn">★ CHECK-IN HARIAN (+25)</span>
+                </button>
+                <button type="button" id="btn-toggle-sound"
+                    class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2" aria-label="Toggle Sound">
+                    🔊 SFX: ON
+                </button>
+                <button type="button" id="btn-rename-pet"
+                    class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2" data-i18n="pet_rename_btn">
+                    ✎ NAMA
+                </button>
+            </div>
+        </section>
+
+        <!-- GRID UTAMA: RUANGAN + STATS/AKSI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- KOLOM KIRI: RUANGAN VIRTUAL PET -->
+            <section class="lg:col-span-7 mario-card p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="pet-mood-badge" class="font-pixel text-[9px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black">SENANG</span>
+                        <span id="pet-activity-text" class="font-retro text-xl text-gray-700">Sedang santai di ruangan...</span>
+                    </div>
+                    <div class="font-pixel text-[10px] px-2.5 py-1 bg-marioGold border-2 border-black flex items-center gap-1.5">
+                        <span>●</span>
+                        <span id="coin-badge-val">0</span>
+                    </div>
+                </div>
+
+                <!-- ARENA RUANGAN -->
+                <div id="pet-room" class="pet-room">
+                    <!-- Jendela Siang / Malam -->
+                    <div class="room-window">
+                        <div id="window-sun" class="w-5 h-5 rounded-full bg-marioGold border-2 border-black absolute top-2 right-2"></div>
+                        <div id="window-moon" class="hidden w-4 h-4 rounded-full bg-yellow-100 absolute top-2 right-3 shadow-[0_0_8px_#fff]"></div>
+                    </div>
+
+                    <!-- Poster dinding mini -->
+                    <div class="absolute top-6 right-6 w-20 h-14 bg-marioCream border-4 border-black p-1 flex flex-col items-center justify-center pointer-events-none">
+                        <span class="font-pixel text-[6px] text-marioRed">ELDERCAT</span>
+                        <span class="font-pixel text-[6px] text-gray-700 mt-1">WORLD 1-1</span>
+                    </div>
+
+                    <!-- Lantai grid -->
+                    <div class="room-floor-grid"></div>
+
+                    <!-- Kasur / Kardus Kucing (Kiri Bawah) -->
+                    <div id="pet-bed" class="absolute bottom-5 left-5 z-10 pointer-events-none transition-all">
+                        <!-- Default: Kardus Sederhana -->
+                        <div id="bed-default" class="w-24 h-10 bg-amber-600 border-4 border-black relative">
+                            <div class="absolute -top-2 left-1 right-1 h-3 bg-amber-300 border-2 border-black"></div>
+                            <span class="font-pixel text-[6px] text-black absolute bottom-1 left-2">KARDUS</span>
+                        </div>
+                        <!-- Upgrade: Kasur Mewah -->
+                        <div id="bed-luxury" class="hidden w-28 h-12 bg-marioRed border-4 border-black rounded-t-xl relative">
+                            <div class="absolute top-1 left-2 right-2 h-5 bg-marioGold border-2 border-black rounded-t-lg"></div>
+                            <span class="font-pixel text-[6px] text-white absolute bottom-1 left-3">VIP BED ★</span>
+                        </div>
+                    </div>
+
+                    <!-- Mangkuk Pakan (Kanan Bawah) -->
+                    <div id="pet-bowl" class="absolute bottom-5 right-6 z-10 pointer-events-none flex flex-col items-center">
+                        <div id="bowl-food-pile" class="hidden -mb-1.5 flex gap-0.5">
+                            <span class="w-2.5 h-2.5 bg-amber-800 border border-black inline-block"></span>
+                            <span class="w-2.5 h-2.5 bg-amber-600 border border-black inline-block -mt-1"></span>
+                            <span class="w-2.5 h-2.5 bg-amber-800 border border-black inline-block"></span>
+                        </div>
+                        <div class="w-16 h-7 bg-marioRed border-4 border-black rounded-b-lg flex items-center justify-center">
+                            <span class="font-pixel text-[6px] text-white">FOOD</span>
+                        </div>
+                    </div>
+
+                    <!-- Bola Benang & Titik Laser (Muncul saat Play) -->
+                    <div id="yarn-ball" class="hidden"></div>
+                    <div id="laser-dot" class="hidden"></div>
+
+                    <!-- Balon Kata Kucing -->
+                    <div id="pet-bubble" class="hidden absolute z-30 bg-white border-4 border-black px-2.5 py-1 font-pixel text-[8px] sm:text-[9px] text-black whitespace-nowrap shadow-[3px_3px_0_#000] pointer-events-none"
+                        style="bottom: 140px; left: 50%; transform: translateX(-50%);">
+                        MEOW!
+                    </div>
+
+                    <!-- KARAKTER KUCING INTERAKTIF -->
+                    <div id="pet-actor" title="Klik untuk mengelus kucing!">
+                        <div id="pet-zzz" class="hidden zzz-float">Zzz</div>
+                        <div id="pet-sprite-wrap">
+                            <img id="pet-img" src="asset/kucing.png" alt="Virtual Cat"
+                                class="w-full h-full object-contain select-none pointer-events-none"
+                                style="image-rendering: pixelated;">
+
+                            <!-- OVERLAY AKSESORI SVG PIXEL -->
+                            <!-- 1. Topi Merah -->
+                            <svg id="acc-hat" class="hidden absolute -top-4 left-1/2 -translate-x-1/2 w-14 h-9 pointer-events-none" viewBox="0 0 28 18">
+                                <rect x="6" y="2" width="16" height="8" fill="#E52521" stroke="#000" stroke-width="2"/>
+                                <rect x="2" y="10" width="24" height="5" fill="#E52521" stroke="#000" stroke-width="2"/>
+                                <rect x="11" y="4" width="6" height="4" fill="#FFFDF5"/>
+                            </svg>
+                            <!-- 2. Mahkota Emas -->
+                            <svg id="acc-crown" class="hidden absolute -top-5 left-1/2 -translate-x-1/2 w-12 h-9 pointer-events-none" viewBox="0 0 24 18">
+                                <polygon points="2,15 2,5 7,10 12,2 17,10 22,5 22,15" fill="#FBD000" stroke="#000" stroke-width="2"/>
+                                <rect x="10" y="10" width="4" height="3" fill="#E52521"/>
+                            </svg>
+                            <!-- 3. Kacamata Pixel -->
+                            <svg id="acc-glasses" class="hidden absolute top-6 left-1/2 -translate-x-1/2 w-14 h-6 pointer-events-none" viewBox="0 0 28 12">
+                                <rect x="2" y="2" width="10" height="8" fill="#111827" stroke="#000" stroke-width="2"/>
+                                <rect x="16" y="2" width="10" height="8" fill="#111827" stroke="#000" stroke-width="2"/>
+                                <rect x="12" y="4" width="4" height="2" fill="#000"/>
+                                <rect x="4" y="4" width="3" height="2" fill="#FFF"/>
+                                <rect x="18" y="4" width="3" height="2" fill="#FFF"/>
+                            </svg>
+                            <!-- 4. Dasi Kupu-kupu -->
+                            <svg id="acc-bowtie" class="hidden absolute top-14 left-1/2 -translate-x-1/2 w-10 h-6 pointer-events-none" viewBox="0 0 20 12">
+                                <polygon points="1,2 10,6 1,10" fill="#E52521" stroke="#000" stroke-width="1.8"/>
+                                <polygon points="19,2 10,6 19,10" fill="#E52521" stroke="#000" stroke-width="1.8"/>
+                                <rect x="8" y="4" width="4" height="4" fill="#FBD000" stroke="#000" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Hint Mode Laser -->
+                    <div id="laser-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-30 bg-black/80 text-marioGold px-3 py-1 border-2 border-marioGold font-pixel text-[8px] whitespace-nowrap">
+                        GERAKKAN / TAP DI RUANGAN UNTUK MAIN LASER!
+                    </div>
+                </div>
+
+                <!-- 3 BAR STATUS UTAMA -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Lapar -->
+                    <div class="p-3 bg-white border-4 border-black space-y-1.5">
+                        <div class="flex justify-between font-pixel text-[9px]">
+                            <span data-i18n="pet_stat_hunger">LAPAR</span>
+                            <span id="val-hunger">80%</span>
+                        </div>
+                        <div class="w-full h-4 bg-gray-200 border-2 border-black overflow-hidden">
+                            <div id="bar-hunger" class="h-full bg-marioGreen transition-all duration-300" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <!-- Senang -->
+                    <div class="p-3 bg-white border-4 border-black space-y-1.5">
+                        <div class="flex justify-between font-pixel text-[9px]">
+                            <span data-i18n="pet_stat_happy">SENANG</span>
+                            <span id="val-happy">80%</span>
+                        </div>
+                        <div class="w-full h-4 bg-gray-200 border-2 border-black overflow-hidden">
+                            <div id="bar-happy" class="h-full bg-marioGold transition-all duration-300" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <!-- Energi -->
+                    <div class="p-3 bg-white border-4 border-black space-y-1.5">
+                        <div class="flex justify-between font-pixel text-[9px]">
+                            <span data-i18n="pet_stat_energy">ENERGI</span>
+                            <span id="val-energy">80%</span>
+                        </div>
+                        <div class="w-full h-4 bg-gray-200 border-2 border-black overflow-hidden">
+                            <div id="bar-energy" class="h-full bg-marioSky transition-all duration-300" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KOLOM KANAN: AKSI PERAWATAN & TOKO AKSESORI -->
+            <section class="lg:col-span-5 space-y-6">
+
+                <!-- PANEL AKSI: MAKAN, ELUS, MAIN, TIDUR -->
+                <div class="mario-card p-4 sm:p-5 space-y-4">
+                    <div class="border-b-4 border-black pb-2.5 flex items-center justify-between">
+                        <h2 data-i18n="pet_actions_title" class="font-pixel text-xs text-gray-900">AKSI PERAWATAN</h2>
+                        <span data-i18n="pet_tap_hint" class="font-retro text-lg text-gray-600">Tap kucing untuk elus ♥</span>
+                    </div>
+
+                    <!-- Pilihan Makanan -->
+                    <div class="space-y-2">
+                        <div data-i18n="pet_feed_label" class="font-pixel text-[9px] text-marioBrown">KASIH MAKAN:</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-food="dry"
+                                class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
+                                <div class="font-pixel text-[8px] text-gray-900">DRY FOOD</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+18 Lapar</div>
+                                <div class="font-pixel text-[7px] text-gray-600">GRATIS</div>
+                            </button>
+                            <button type="button" data-food="fish"
+                                class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
+                                <div class="font-pixel text-[8px] text-gray-900">IKAN</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+35 Lapar</div>
+                                <div class="font-pixel text-[7px] text-marioBrown">5 KOIN</div>
+                            </button>
+                            <button type="button" data-food="wet"
+                                class="btn-feed mario-btn bg-marioCream hover:bg-yellow-50 p-2 text-center space-y-1">
+                                <div class="font-pixel text-[8px] text-gray-900">WET FOOD</div>
+                                <div class="font-retro text-lg text-marioGreen leading-none">+50 Lapar</div>
+                                <div class="font-pixel text-[7px] text-marioBrown">10 KOIN</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Elus, Main & Tidur -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" id="btn-pet-cat"
+                            class="mario-btn bg-marioRed text-white font-pixel text-[9px] px-3 py-3">
+                            ♥ <span data-i18n="pet_btn_pet">ELUS KUCING</span>
+                        </button>
+                        <button type="button" id="btn-sleep-toggle"
+                            class="mario-btn bg-gray-800 text-marioGold font-pixel text-[9px] px-3 py-3">
+                            ☾ <span id="sleep-btn-label" data-i18n="pet_btn_sleep">MATIKAN LAMPU</span>
+                        </button>
+                        <button type="button" id="btn-play-yarn"
+                            class="mario-btn bg-marioGold text-black font-pixel text-[9px] px-3 py-3">
+                            🧶 <span data-i18n="pet_btn_yarn">BOLA BENANG</span>
+                        </button>
+                        <button type="button" id="btn-play-laser"
+                            class="mario-btn bg-marioGreen text-white font-pixel text-[9px] px-3 py-3">
+                            🔴 <span data-i18n="pet_btn_laser">MAIN LASER</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TOKO AKSESORI -->
+                <div class="mario-card p-4 sm:p-5 space-y-3">
+                    <div class="border-b-4 border-black pb-2.5 flex items-center justify-between">
+                        <h2 data-i18n="pet_shop_title" class="font-pixel text-xs text-gray-900">TOKO AKSESORI</h2>
+                        <span class="font-pixel text-[9px] text-marioBrown"><span id="shop-coin-val">0</span> KOIN</span>
+                    </div>
+                    <div id="shop-grid" class="grid grid-cols-2 gap-2.5">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- MODAL GANTI NAMA KUCING -->
+    <div id="rename-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+        <div class="mario-card max-w-sm w-full p-5 space-y-4">
+            <h3 data-i18n="modal_cat_q" class="font-pixel text-xs text-marioBrown">SIAPA NAMA KUCING KAMU?</h3>
+            <input type="text" id="pet-name-input" maxlength="16" placeholder="cth: Mochi / Oyen"
+                class="w-full px-3 py-2.5 bg-white border-4 border-black font-pixel text-xs focus:outline-none">
+            <div class="flex gap-2">
+                <button type="button" id="btn-cancel-rename" class="mario-btn bg-white text-black font-pixel text-[9px] px-3 py-2.5 flex-1">BATAL</button>
+                <button type="button" id="btn-save-rename" class="mario-btn bg-marioGreen text-white font-pixel text-[9px] px-3 py-2.5 flex-1">SIMPAN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function initVirtualPet() {
+            const STORAGE_KEY = 'eldercat_virtual_pet_v1';
+            const CAT_NAME_KEY = 'eldercat_cat_name';
+
+            const SHOP_ITEMS = [
+                { id: 'hat', name: 'Topi Mario', slot: 'head', price: 15, desc: 'Topi merah retro' },
+                { id: 'crown', name: 'Mahkota Emas', slot: 'head', price: 35, desc: 'Raja anabul' },
+                { id: 'glasses', name: 'Kacamata 8-Bit', slot: 'eyes', price: 20, desc: 'Gaya pixel keren' },
+                { id: 'bowtie', name: 'Dasi Kupu-kupu', slot: 'neck', price: 15, desc: 'Rapi & manis' },
+                { id: 'luxury_bed', name: 'Kasur VIP', slot: 'bed', price: 25, desc: 'Tidur makin pulas' },
+                { id: 'skin_cat2', name: 'Kucing Putih', slot: 'skin', price: 30, desc: 'Ganti karakter kucing' }
+            ];
+
+            const FOODS = {
+                dry:  { hunger: 18, happy: 3,  cost: 0,  coinReward: 2, label: 'Dry Food' },
+                fish: { hunger: 35, happy: 10, cost: 5,  coinReward: 3, label: 'Ikan Segar' },
+                wet:  { hunger: 50, happy: 16, cost: 10, coinReward: 4, label: 'Wet Food' }
+            };
+
+            function defaultState() {
+                return {
+                    hunger: 82,
+                    happiness: 85,
+                    energy: 90,
+                    coins: 20,
+                    sleeping: false,
+                    soundOn: true,
+                    owned: [],
+                    equipped: { head: null, eyes: null, neck: null, bed: null, skin: null },
+                    lastCheckin: '',
+                    lastTick: Date.now()
+                };
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return defaultState();
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...defaultState(),
+                        ...parsed,
+                        equipped: { ...defaultState().equipped, ...(parsed.equipped || {}) }
+                    };
+                } catch (e) {
+                    return defaultState();
+                }
+            }
+
+            let state = loadState();
+            let isBusyAction = false;
+            let laserModeActive = false;
+            let laserTimer = null;
+            let catPosPct = 50;
+
+            function saveState() {
+                state.lastTick = Date.now();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            }
+
+            function clamp(val) {
+                return Math.max(0, Math.min(100, Math.round(val)));
+            }
+
+            // Hitung penurunan/pemulihan offline berdasarkan timestamp terakhir
+            function applyOfflineProgress() {
+                const now = Date.now();
+                const elapsedSec = Math.max(0, (now - (state.lastTick || now)) / 1000);
+                if (elapsedSec < 5) return;
+
+                const minutes = Math.min(elapsedSec / 60, 720); // cap 12 jam agar kucing tidak langsung 0 terus-terusan
+                state.hunger = clamp(state.hunger - minutes * 0.45);
+                state.happiness = clamp(state.happiness - minutes * 0.35);
+                if (state.sleeping) {
+                    const bonus = state.equipped.bed === 'luxury_bed' ? 2.2 : 1.5;
+                    state.energy = clamp(state.energy + minutes * bonus);
+                } else {
+                    state.energy = clamp(state.energy - minutes * 0.25);
+                }
+                saveState();
+            }
+
+            // Web Audio API — Efek suara retro ringan (0 file aset)
+            let audioCtx = null;
+            function getAudio() {
+                if (!state.soundOn) return null;
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playSfx(type) {
+                const ctx = getAudio();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'coin') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(988, now);
+                    osc.frequency.setValueAtTime(1319, now + 0.07);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'purr') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(240, now + 0.14);
+                    osc.frequency.linearRampToValueAtTime(175, now + 0.28);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.31);
+                } else if (type === 'meow') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
+                    osc.frequency.exponentialRampToValueAtTime(490, now + 0.24);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                } else if (type === 'eat') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.setValueAtTime(480, now + 0.06);
+                    osc.frequency.setValueAtTime(390, now + 0.12);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.21);
+                } else if (type === 'sleep') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(260, now + 0.3);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.33);
+                }
+            }
+
+            // Elemen DOM
+            const roomEl = document.getElementById('pet-room');
+            const actorEl = document.getElementById('pet-actor');
+            const petImgEl = document.getElementById('pet-img');
+            const bubbleEl = document.getElementById('pet-bubble');
+            const zzzEl = document.getElementById('pet-zzz');
+            const bowlFoodEl = document.getElementById('bowl-food-pile');
+            const yarnEl = document.getElementById('yarn-ball');
+            const laserEl = document.getElementById('laser-dot');
+            const laserHintEl = document.getElementById('laser-hint');
+
+            let bubbleTimeout = null;
+            function showBubble(text, ms = 2000) {
+                bubbleEl.textContent = text;
+                bubbleEl.style.left = `${Math.max(18, Math.min(82, catPosPct))}%`;
+                bubbleEl.classList.remove('hidden');
+                clearTimeout(bubbleTimeout);
+                bubbleTimeout = setTimeout(() => bubbleEl.classList.add('hidden'), ms);
+            }
+
+            function spawnParticle(text, color = '#E52521', xPct = catPosPct, yBottom = 118) {
+                const el = document.createElement('div');
+                el.className = 'float-particle text-xs';
+                el.style.color = color;
+                el.style.left = `${xPct}%`;
+                el.style.bottom = `${yBottom}px`;
+                el.textContent = text;
+                roomEl.appendChild(el);
+                setTimeout(() => el.remove(), 960);
+            }
+
+            function moveCatTo(targetPct, onArrive) {
+                const clamped = Math.max(14, Math.min(84, targetPct));
+                if (clamped < catPosPct - 1) {
+                    actorEl.classList.add('facing-left');
+                } else if (clamped > catPosPct + 1) {
+                    actorEl.classList.remove('facing-left');
+                }
+                catPosPct = clamped;
+                actorEl.classList.add('cat-walking');
+                actorEl.style.left = `${catPosPct}%`;
+                bubbleEl.style.left = `${Math.max(18, Math.min(82, catPosPct))}%`;
+
+                setTimeout(() => {
+                    actorEl.classList.remove('cat-walking');
+                    if (typeof onArrive === 'function') onArrive();
+                }, 860);
+            }
+
+            function getPetName() {
+                const saved = (localStorage.getItem(CAT_NAME_KEY) || '').trim();
+                return saved || 'MOCHI';
+            }
+
+            function todayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+
+            function renderStats() {
+                const setBar = (idVal, idBar, val, normalColor) => {
+                    document.getElementById(idVal).textContent = `${val}%`;
+                    const bar = document.getElementById(idBar);
+                    bar.style.width = `${val}%`;
+                    bar.className = `h-full transition-all duration-300 ${val < 25 ? 'bg-marioRed' : normalColor}`;
+                };
+                setBar('val-hunger', 'bar-hunger', state.hunger, 'bg-marioGreen');
+                setBar('val-happy', 'bar-happy', state.happiness, 'bg-marioGold');
+                setBar('val-energy', 'bar-energy', state.energy, 'bg-marioSky');
+
+                document.getElementById('hud-coin-count').textContent = state.coins;
+                document.getElementById('coin-badge-val').textContent = state.coins;
+                document.getElementById('shop-coin-val').textContent = state.coins;
+                document.getElementById('pet-name-display').textContent = getPetName().toUpperCase();
+
+                // Mood badge
+                const moodEl = document.getElementById('pet-mood-badge');
+                const actEl = document.getElementById('pet-activity-text');
+                if (state.sleeping) {
+                    moodEl.textContent = 'TIDUR';
+                    moodEl.className = 'font-pixel text-[9px] px-2.5 py-1 bg-indigo-900 text-marioGold border-2 border-black';
+                    actEl.textContent = 'Sedang tidur pulas memulihkan energi...';
+                } else if (state.hunger < 25) {
+                    moodEl.textContent = 'LAPAR!';
+                    moodEl.className = 'font-pixel text-[9px] px-2.5 py-1 bg-marioRed text-white border-2 border-black';
+                    actEl.textContent = 'Perut keroncongan, minta makan!';
+                } else if (state.energy < 20) {
+                    moodEl.textContent = 'NGANTUK';
+                    moodEl.className = 'font-pixel text-[9px] px-2.5 py-1 bg-amber-600 text-white border-2 border-black';
+                    actEl.textContent = 'Capek nih, waktunya matikan lampu...';
+                } else if (state.happiness >= 75) {
+                    moodEl.textContent = 'SENANG';
+                    moodEl.className = 'font-pixel text-[9px] px-2.5 py-1 bg-marioGreen text-white border-2 border-black';
+                    actEl.textContent = 'Ceria dan siap diajak main!';
+                } else {
+                    moodEl.textContent = 'SANTAI';
+                    moodEl.className = 'font-pixel text-[9px] px-2.5 py-1 bg-marioGold text-black border-2 border-black';
+                    actEl.textContent = 'Sedang berjalan santai di ruangan...';
+                }
+
+                // Visual ruangan siang/malam & tidur
+                roomEl.classList.toggle('room-night', state.sleeping);
+                document.getElementById('window-sun').classList.toggle('hidden', state.sleeping);
+                document.getElementById('window-moon').classList.toggle('hidden', !state.sleeping);
+                zzzEl.classList.toggle('hidden', !state.sleeping);
+                actorEl.classList.toggle('cat-sleeping', state.sleeping);
+                actorEl.classList.toggle('cat-tired', !state.sleeping && (state.hunger < 25 || state.energy < 20));
+                document.getElementById('sleep-btn-label').textContent = state.sleeping ? 'NYALAKAN LAMPU' : 'MATIKAN LAMPU';
+
+                // Sound toggle
+                document.getElementById('btn-toggle-sound').textContent = state.soundOn ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+
+                // Daily check-in button
+                const checkinBtn = document.getElementById('btn-daily-checkin');
+                const claimedToday = state.lastCheckin === todayKey();
+                checkinBtn.disabled = claimedToday;
+                checkinBtn.textContent = claimedToday ? '✓ CHECK-IN SELESAI' : '★ CHECK-IN HARIAN (+25)';
+
+                // Aksesori & Skin
+                document.getElementById('acc-hat').classList.toggle('hidden', state.equipped.head !== 'hat');
+                document.getElementById('acc-crown').classList.toggle('hidden', state.equipped.head !== 'crown');
+                document.getElementById('acc-glasses').classList.toggle('hidden', state.equipped.eyes !== 'glasses');
+                document.getElementById('acc-bowtie').classList.toggle('hidden', state.equipped.neck !== 'bowtie');
+                document.getElementById('bed-default').classList.toggle('hidden', state.equipped.bed === 'luxury_bed');
+                document.getElementById('bed-luxury').classList.toggle('hidden', state.equipped.bed !== 'luxury_bed');
+                petImgEl.src = state.equipped.skin === 'skin_cat2' ? 'asset/kucing-2.png' : 'asset/kucing.png';
+            }
+
+            function renderShop() {
+                const grid = document.getElementById('shop-grid');
+                grid.innerHTML = '';
+                SHOP_ITEMS.forEach((item) => {
+                    const owned = state.owned.includes(item.id);
+                    const equipped = state.equipped[item.slot] === item.id;
+                    const canAfford = state.coins >= item.price;
+
+                    const card = document.createElement('div');
+                    card.className = 'p-2.5 bg-white border-4 border-black flex flex-col justify-between gap-2';
+                    card.innerHTML = `
+                        <div>
+                            <div class="font-pixel text-[8px] text-gray-900 leading-relaxed">${item.name}</div>
+                            <div class="font-retro text-lg text-gray-600 leading-tight">${item.desc}</div>
+                        </div>
+                        <button type="button" data-item="${item.id}"
+                            class="shop-action-btn mario-btn font-pixel text-[8px] px-2 py-2 w-full ${
+                                equipped ? 'bg-marioGreen text-white'
+                                : owned ? 'bg-marioGold text-black'
+                                : canAfford ? 'bg-marioCream text-black' : 'bg-gray-200 text-gray-500'
+                            }">
+                            ${equipped ? 'DIPAKAI ✓' : owned ? 'PASANG' : `${item.price} KOIN`}
+                        </button>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                grid.querySelectorAll('.shop-action-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => handleShopClick(btn.dataset.item));
+                });
+            }
+
+            function handleShopClick(itemId) {
+                const item = SHOP_ITEMS.find((i) => i.id === itemId);
+                if (!item) return;
+
+                if (state.owned.includes(item.id)) {
+                    // Toggle equip/unequip
+                    state.equipped[item.slot] = state.equipped[item.slot] === item.id ? null : item.id;
+                    playSfx('coin');
+                    showBubble(state.equipped[item.slot] ? 'KEREN! ★' : 'DILEPAS');
+                } else {
+                    if (state.coins < item.price) {
+                        showBubble('KOIN KURANG!');
+                        return;
+                    }
+                    state.coins -= item.price;
+                    state.owned.push(item.id);
+                    state.equipped[item.slot] = item.id;
+                    playSfx('coin');
+                    spawnParticle('NEW!', '#FBD000');
+                    showBubble(`YEAY! ${item.name.toUpperCase()}!`);
+                }
+                saveState();
+                renderStats();
+                renderShop();
+            }
+
+            // Aksi: Kasih Makan
+            document.querySelectorAll('.btn-feed').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (isBusyAction) return;
+                    const food = FOODS[btn.dataset.food];
+                    if (!food) return;
+
+                    if (state.sleeping) {
+                        state.sleeping = false;
+                    }
+                    if (state.coins < food.cost) {
+                        showBubble('KOIN TIDAK CUKUP!');
+                        return;
+                    }
+
+                    isBusyAction = true;
+                    state.coins -= food.cost;
+                    bowlFoodEl.classList.remove('hidden');
+                    showBubble('NYAM NYAM...');
+
+                    moveCatTo(76, () => {
+                        actorEl.classList.add('cat-eating');
+                        playSfx('eat');
+                        spawnParticle(`+${food.hunger} ♥`, '#43B047', 76, 110);
+
+                        setTimeout(() => {
+                            actorEl.classList.remove('cat-eating');
+                            bowlFoodEl.classList.add('hidden');
+                            state.hunger = clamp(state.hunger + food.hunger);
+                            state.happiness = clamp(state.happiness + food.happy);
+                            state.coins += food.coinReward;
+                            playSfx('coin');
+                            spawnParticle(`+${food.coinReward} KOIN`, '#FBD000', 76, 130);
+                            showBubble('ENAK BANGET! MEOW!');
+                            isBusyAction = false;
+                            saveState();
+                            renderStats();
+                            renderShop();
+                        }, 1100);
+                    });
+                    saveState();
+                    renderStats();
+                    renderShop();
+                });
+            });
+
+            // Aksi: Elus Kucing (Klik kucing atau tombol)
+            let lastPetMs = 0;
+            function petTheCat() {
+                const now = Date.now();
+                if (now - lastPetMs < 450) return;
+                lastPetMs = now;
+
+                if (state.sleeping) {
+                    showBubble('Zzz... purr~');
+                    playSfx('purr');
+                    spawnParticle('♥', '#FF6B9E');
+                    return;
+                }
+
+                playSfx('purr');
+                actorEl.classList.remove('cat-happy');
+                void actorEl.offsetWidth;
+                actorEl.classList.add('cat-happy');
+
+                state.happiness = clamp(state.happiness + 8);
+                state.coins += 2;
+                spawnParticle('♥', '#E52521', catPosPct - 4, 115);
+                spawnParticle('+2', '#FBD000', catPosPct + 5, 130);
+                const lines = ['PURRR~ ♥', 'MEOW! NYAMAN!', 'ELUS LAGI~', 'SAYANG KAMU ♥'];
+                showBubble(lines[Math.floor(Math.random() * lines.length)], 1600);
+                saveState();
+                renderStats();
+                renderShop();
+            }
+
+            actorEl.addEventListener('click', petTheCat);
+            document.getElementById('btn-pet-cat').addEventListener('click', petTheCat);
+
+            // Aksi: Tidur (Sakelar Lampu)
+            document.getElementById('btn-sleep-toggle').addEventListener('click', () => {
+                if (laserModeActive) stopLaserMode();
+                state.sleeping = !state.sleeping;
+                playSfx('sleep');
+                if (state.sleeping) {
+                    moveCatTo(20, () => showBubble('SELAMAT TIDUR~ Zzz'));
+                } else {
+                    showBubble('SEGAR LAGI! MEOW!');
+                }
+                saveState();
+                renderStats();
+            });
+
+            // Aksi: Main Bola Benang
+            document.getElementById('btn-play-yarn').addEventListener('click', () => {
+                if (isBusyAction) return;
+                if (state.energy < 10) {
+                    showBubble('CAPEK... BUTUH TIDUR!');
+                    return;
+                }
+                if (state.sleeping) state.sleeping = false;
+                if (laserModeActive) stopLaserMode();
+
+                isBusyAction = true;
+                const target = catPosPct > 50 ? 22 : 76;
+                yarnEl.style.left = `${catPosPct}%`;
+                yarnEl.classList.remove('hidden');
+                playSfx('meow');
+                showBubble('KEJAR BOLA! 🧶');
+
+                setTimeout(() => {
+                    yarnEl.style.left = `${target}%`;
+                    yarnEl.style.bottom = '96px';
+                    setTimeout(() => { yarnEl.style.bottom = '34px'; }, 280);
+                }, 60);
+
+                moveCatTo(target, () => {
+                    actorEl.classList.add('cat-happy');
+                    setTimeout(() => actorEl.classList.remove('cat-happy'), 450);
+                    yarnEl.classList.add('hidden');
+
+                    state.happiness = clamp(state.happiness + 18);
+                    state.energy = clamp(state.energy - 10);
+                    state.coins += 5;
+                    playSfx('coin');
+                    spawnParticle('+18 SENANG', '#43B047', target, 118);
+                    spawnParticle('+5 KOIN', '#FBD000', target, 140);
+                    showBubble('SERU BANGET!!');
+                    isBusyAction = false;
+                    saveState();
+                    renderStats();
+                    renderShop();
+                });
+            });
+
+            // Aksi: Main Laser Interaktif (8 detik)
+            function stopLaserMode() {
+                laserModeActive = false;
+                clearTimeout(laserTimer);
+                laserEl.classList.add('hidden');
+                laserHintEl.classList.add('hidden');
+            }
+
+            document.getElementById('btn-play-laser').addEventListener('click', () => {
+                if (laserModeActive) {
+                    stopLaserMode();
+                    return;
+                }
+                if (state.energy < 10) {
+                    showBubble('ENERGI HABIS, TIDUR DULU!');
+                    return;
+                }
+                if (state.sleeping) state.sleeping = false;
+
+                laserModeActive = true;
+                laserHintEl.classList.remove('hidden');
+                laserEl.classList.remove('hidden');
+                laserEl.style.left = '65%';
+                laserEl.style.top = '72%';
+                playSfx('meow');
+                showBubble('MANA TITIK MERAHNYA?!');
+                renderStats();
+
+                laserTimer = setTimeout(() => {
+                    stopLaserMode();
+                    state.happiness = clamp(state.happiness + 20);
+                    state.energy = clamp(state.energy - 12);
+                    state.coins += 6;
+                    playSfx('coin');
+                    spawnParticle('+6 KOIN', '#FBD000');
+                    showBubble('HAHAHA SERU! 🔴');
+                    saveState();
+                    renderStats();
+                    renderShop();
+                }, 8000);
+            });
+
+            function handleLaserPointer(clientX, clientY) {
+                if (!laserModeActive) return;
+                const rect = roomEl.getBoundingClientRect();
+                const x = Math.max(12, Math.min(rect.width - 12, clientX - rect.left));
+                const y = Math.max(rect.height * 0.45, Math.min(rect.height - 16, clientY - rect.top));
+                laserEl.style.left = `${x}px`;
+                laserEl.style.top = `${y}px`;
+                const pct = (x / rect.width) * 100;
+                moveCatTo(pct);
+            }
+
+            roomEl.addEventListener('pointerdown', (e) => {
+                if (laserModeActive) handleLaserPointer(e.clientX, e.clientY);
+            });
+            roomEl.addEventListener('pointermove', (e) => {
+                if (laserModeActive && (e.buttons === 1 || e.pointerType === 'mouse')) {
+                    handleLaserPointer(e.clientX, e.clientY);
+                }
+            });
+
+            // Daily Check-in
+            document.getElementById('btn-daily-checkin').addEventListener('click', () => {
+                if (state.lastCheckin === todayKey()) return;
+                state.lastCheckin = todayKey();
+                state.coins += 25;
+                playSfx('coin');
+                spawnParticle('+25 KOIN!', '#FBD000');
+                showBubble('BONUS HARIAN DITERIMA! ★');
+                saveState();
+                renderStats();
+                renderShop();
+            });
+
+            // Sound Toggle
+            document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+                state.soundOn = !state.soundOn;
+                if (state.soundOn) playSfx('coin');
+                saveState();
+                renderStats();
+            });
+
+            // Ganti Nama Kucing (Sinkron ke localStorage eldercat_cat_name)
+            const renameModal = document.getElementById('rename-modal');
+            const nameInput = document.getElementById('pet-name-input');
+            document.getElementById('btn-rename-pet').addEventListener('click', () => {
+                nameInput.value = getPetName();
+                renameModal.classList.remove('hidden');
+                nameInput.focus();
+            });
+            document.getElementById('btn-cancel-rename').addEventListener('click', () => renameModal.classList.add('hidden'));
+            document.getElementById('btn-save-rename').addEventListener('click', () => {
+                const val = nameInput.value.trim();
+                if (val) localStorage.setItem(CAT_NAME_KEY, val);
+                renameModal.classList.add('hidden');
+                renderStats();
+                showBubble(`HALO! AKU ${getPetName().toUpperCase()}!`);
+            });
+
+            // Animasi Idle Mandiri (berjalan acak / grooming / mengantuk)
+            setInterval(() => {
+                if (isBusyAction || state.sleeping || laserModeActive) return;
+                if (state.energy < 12) {
+                    state.sleeping = true;
+                    moveCatTo(20, () => showBubble('Zzz... ketiduran'));
+                    saveState();
+                    renderStats();
+                    return;
+                }
+                const roll = Math.random();
+                if (roll < 0.55) {
+                    const nextPct = 18 + Math.random() * 64;
+                    moveCatTo(nextPct);
+                } else if (roll < 0.78) {
+                    showBubble('*menjilat kaki* 🐾', 1700);
+                } else if (state.hunger < 30) {
+                    showBubble('MEOW... LAPAR!', 1800);
+                }
+            }, 4200);
+
+            // Tick Status Real-time (tiap 3 detik)
+            setInterval(() => {
+                if (state.sleeping) {
+                    const regen = state.equipped.bed === 'luxury_bed' ? 6 : 4;
+                    state.energy = clamp(state.energy + regen);
+                    if (state.energy >= 100) {
+                        state.sleeping = false;
+                        showBubble('ENERGI PENUH! ☀');
+                    }
+                } else {
+                    // Decay halus: ~1 poin per ~60-90 detik
+                    if (Math.random() < 0.05) state.hunger = clamp(state.hunger - 1);
+                    if (Math.random() < 0.04) state.happiness = clamp(state.happiness - 1);
+                    if (Math.random() < 0.03) state.energy = clamp(state.energy - 1);
+                }
+                saveState();
+                renderStats();
+            }, 3000);
+
+            // Inisialisasi awal
+            applyOfflineProgress();
+            renderStats();
+            renderShop();
+        })();
+    </script>
+</body>
+</html>

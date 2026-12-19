@@ -173,6 +173,7 @@
             <!-- HUD Right: Desktop Nav Links -->
             <nav class="hidden md:flex items-center gap-2 font-pixel text-[10px]">
                 <a href="dashboard" data-i18n="nav_dashboard" class="px-3 py-2 bg-marioGold text-black border-2 border-black shadow-[2px_2px_0px_#000]">DASHBOARD</a>
+                <a href="cat" data-i18n="nav_pet" class="px-3 py-2 bg-marioGreen hover:bg-green-600 text-white border-2 border-black">VIRTUAL PET</a>
                 <a href="status" data-i18n="nav_status" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">STATUS</a>
                 <a href="riwayat" data-i18n="nav_riwayat" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">RIWAYAT</a>
                 <a href="pengaturan" data-i18n="nav_pengaturan" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white border-2 border-black">PENGATURAN</a>
@@ -183,6 +184,7 @@
         <!-- Mobile Dropdown Nav -->
         <nav id="mobile-nav" class="hidden md:hidden border-t-2 border-black bg-gray-900 px-3 py-3 grid grid-cols-2 gap-2 font-pixel text-[10px]">
             <a href="dashboard" data-i18n="nav_dashboard" class="px-3 py-3 text-center bg-marioGold text-black border-2 border-black">DASHBOARD</a>
+            <a href="cat" data-i18n="nav_pet" class="px-3 py-3 text-center bg-marioGreen text-white border-2 border-black">VIRTUAL PET</a>
             <a href="status" data-i18n="nav_status" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">STATUS</a>
             <a href="riwayat" data-i18n="nav_riwayat" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">RIWAYAT</a>
             <a href="pengaturan" data-i18n="nav_pengaturan" class="px-3 py-3 text-center bg-gray-800 text-white border-2 border-black">PENGATURAN</a>
@@ -427,7 +429,7 @@
                     <img src="asset/kucing.png" alt="ElderCat" class="w-8 h-8 object-contain" style="image-rendering: pixelated;">
                     <h2 data-i18n="modal_title" class="font-pixel text-xs sm:text-sm text-marioRed">INFO &amp; PERHATIAN!</h2>
                 </div>
-                <span class="font-pixel text-[8px] px-2 py-1 bg-marioGold border-2 border-black">BETA v1.0</span>
+                <span class="font-pixel text-[8px] px-2 py-1 bg-marioGold border-2 border-black">v2.1</span>
             </div>
 
             <!-- Pilihan Bahasa Awal (Dropdown) -->
@@ -446,8 +448,23 @@
 
             <div class="space-y-3 font-retro text-xl text-gray-800 leading-snug">
                 <p data-i18n-html="modal_p1">
-                    Halo! Selamat datang di <strong>ElderCat — Smart Cat Feeder</strong>.
+                    Halo! Selamat datang di <strong>ElderCat v2.1 — Smart Cat Feeder</strong>.
                 </p>
+
+                <!-- Info Pembaruan v2.1 -->
+                <div class="p-3.5 bg-marioGreen/15 border-4 border-black space-y-1.5">
+                    <div data-i18n="modal_whatsnew_title" class="font-pixel text-[9px] sm:text-[10px] text-marioGreen">
+                        ★ YANG BARU DI v2.1:
+                    </div>
+                    <ul class="list-disc pl-5 space-y-1 text-gray-800">
+                        <li data-i18n-html="modal_new0"><strong>Mini Virtual Pet Kucing (<a href="cat" class="underline text-marioRed">/cat</a>)</strong>: pelihara, kasih makan, elus, main bola/laser, kumpulkan koin &amp; beli aksesori!</li>
+                        <li data-i18n-html="modal_new1"><strong>URL lebih bersih</strong> tanpa akhiran <code>.html</code> (<code>/dashboard</code>, <code>/cat</code>, <code>/status</code>, dll).</li>
+                        <li data-i18n-html="modal_new2"><strong>Dukungan 4 bahasa</strong> (English, Indonesia, Arab, Ibrani) langsung dari pop-up &amp; header.</li>
+                        <li data-i18n-html="modal_new3"><strong>Penamaan kucing kustom</strong> yang otomatis tampil pada tombol &amp; ajakan beri makan.</li>
+                        <li data-i18n-html="modal_new4"><strong>Sensor &amp; status ESP32 lebih stabil</strong> dengan filter median 3x dan deteksi online kebal selisih jam.</li>
+                    </ul>
+                </div>
+
                 <p data-i18n-html="modal_p2">
                     Saat ini web dan alat prototipe kami masih dalam tahap pengembangan, sehingga <strong>masih banyak kendala</strong> yang mungkin ditemui, antara lain:
                 </p>
@@ -799,7 +816,7 @@
                 catNameInput.value = currentCatName;
             }
 
-            if (welcomeModal && sessionStorage.getItem('eldercat_notice_seen') !== 'true') {
+            if (welcomeModal && sessionStorage.getItem('eldercat_notice_seen_v2_1') !== 'true') {
                 welcomeModal.classList.remove('hidden');
             }
 
@@ -820,7 +837,7 @@
                     syncCatNameUI();
                     refreshStatusFast();
                 }
-                sessionStorage.setItem('eldercat_notice_seen', 'true');
+                sessionStorage.setItem('eldercat_notice_seen_v2_1', 'true');
                 welcomeModal?.classList.add('hidden');
             });
 
