@@ -824,7 +824,7 @@
             }
 
             // Preload sprite tidur agar pergantian mata tertutup instan tanpa kedip
-            ['asset/kucing-tidur.png', 'asset/kucing-2-tidur.png'].forEach((src) => {
+            ['asset/kucing-tidur.png?v=2', 'asset/kucing-2-tidur.png?v=2'].forEach((src) => {
                 const pre = new Image();
                 pre.src = src;
             });
@@ -833,9 +833,9 @@
                 const isCat2 = state.equipped.skin === 'skin_cat2';
                 const closed = state.sleeping || forceBlink;
                 if (isCat2) {
-                    petImgEl.src = closed ? 'asset/kucing-2-tidur.png' : 'asset/kucing-2.png';
+                    petImgEl.src = closed ? 'asset/kucing-2-tidur.png?v=2' : 'asset/kucing-2.png?v=2';
                 } else {
-                    petImgEl.src = closed ? 'asset/kucing-tidur.png' : 'asset/kucing.png';
+                    petImgEl.src = closed ? 'asset/kucing-tidur.png?v=2' : 'asset/kucing.png?v=2';
                 }
             }
 
