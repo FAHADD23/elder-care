@@ -681,7 +681,54 @@
                 saveState();
             }
 
-            // Web Audio API — Efek suara kucing realistis & lucu (0 file aset, instan offline)
+            // Audio Kucing Asli (MP3 di folder asset/) + Web Audio API untuk kunyahan & koin
+            const CAT_AUDIO = {
+                meow: new Audio('asset/mengeong.mp3'),
+                meowSmall: new Audio('asset/mengeong%20kecil.mp3'),
+                purr: new Audio('asset/mendengkur.mp3')
+            };
+            CAT_AUDIO.meow.preload = 'auto';
+            CAT_AUDIO.meowSmall.preload = 'auto';
+            CAT_AUDIO.purr.preload = 'auto';
+            CAT_AUDIO.meow.volume = 0.85;
+            CAT_AUDIO.meowSmall.volume = 0.85;
+            CAT_AUDIO.purr.volume = 0.65;
+
+            let purrStopTimer = null;
+
+            function stopAllCatAudio() {
+                clearTimeout(purrStopTimer);
+                Object.values(CAT_AUDIO).forEach((a) => {
+                    try {
+                        a.pause();
+                        a.currentTime = 0;
+                        a.loop = false;
+                    } catch (e) {}
+                });
+            }
+
+            function playMp3(audioObj, { volume = 0.85, loop = false, maxMs = 0 } = {}) {
+                if (!state.soundOn || !audioObj) return;
+                try {
+                    audioObj.pause();
+                    audioObj.currentTime = 0;
+                    audioObj.volume = volume;
+                    audioObj.loop = loop;
+                    audioObj.play().catch(() => {});
+                    if (maxMs > 0 && !loop) {
+                        clearTimeout(purrStopTimer);
+                        purrStopTimer = setTimeout(() => {
+                            try {
+                                if (!state.sleeping) {
+                                    audioObj.pause();
+                                    audioObj.currentTime = 0;
+                                }
+                            } catch (e) {}
+                        }, maxMs);
+                    }
+                } catch (e) {}
+            }
+
             let audioCtx = null;
             let noiseBuffer = null;
 
@@ -718,126 +765,30 @@
             });
 
             function playSfx(type) {
+                if (!state.soundOn) return;
+
+                if (type === 'meow' || type === 'meow_hungry') {
+                    playMp3(CAT_AUDIO.meow, { volume: type === 'meow_hungry' ? 0.9 : 0.8 });
+                    return;
+                }
+                if (type === 'chirp') {
+                    playMp3(CAT_AUDIO.meowSmall, { volume: 0.85 });
+                    return;
+                }
+                if (type === 'purr') {
+                    playMp3(CAT_AUDIO.purr, { volume: 0.7, loop: false, maxMs: 2600 });
+                    return;
+                }
+                if (type === 'sleep') {
+                    playMp3(CAT_AUDIO.purr, { volume: 0.35, loop: true });
+                    return;
+                }
+
                 const ctx = getAudio();
                 if (!ctx) return;
                 const now = ctx.currentTime;
 
-                if (type === 'meow' || type === 'meow_hungry') {
-                    // Sintesis vokal kucing "Mee-aaow~" dengan formant filter + vibrato
-                    const pitchJitter = 0.94 + Math.random() * 0.14;
-                    const baseFreq = (type === 'meow_hungry' ? 620 : 510) * pitchJitter;
-                    const dur = type === 'meow_hungry' ? 0.52 : 0.42;
-
-                    const osc1 = ctx.createOscillator();
-                    const osc2 = ctx.createOscillator();
-                    const lfo = ctx.createOscillator();
-                    const lfoGain = ctx.createGain();
-                    const filter = ctx.createBiquadFilter();
-                    const gain = ctx.createGain();
-
-                    osc1.type = 'sawtooth';
-                    osc2.type = 'triangle';
-                    osc1.frequency.setValueAtTime(baseFreq * 0.85, now);
-                    osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + dur * 0.28);
-                    osc1.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + dur);
-
-                    osc2.frequency.setValueAtTime(baseFreq * 1.7, now);
-                    osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.5, now + dur * 0.28);
-                    osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.4, now + dur);
-
-                    lfo.frequency.value = 6.5;
-                    lfoGain.gain.value = 12;
-                    lfo.connect(lfoGain);
-                    lfoGain.connect(osc1.frequency);
-
-                    filter.type = 'bandpass';
-                    filter.Q.value = 2.4;
-                    filter.frequency.setValueAtTime(900, now);
-                    filter.frequency.exponentialRampToValueAtTime(1950, now + dur * 0.32);
-                    filter.frequency.exponentialRampToValueAtTime(750, now + dur);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.16, now + 0.05);
-                    gain.gain.exponentialRampToValueAtTime(0.11, now + dur * 0.55);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-                    osc1.connect(filter);
-                    osc2.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(ctx.destination);
-
-                    osc1.start(now);
-                    osc2.start(now);
-                    lfo.start(now);
-                    osc1.stop(now + dur + 0.02);
-                    osc2.stop(now + dur + 0.02);
-                    lfo.stop(now + dur + 0.02);
-
-                } else if (type === 'purr') {
-                    // Dengkuran kucing "prrrrr~" (modulasi 26 Hz + getaran hangat)
-                    const dur = 0.58;
-                    const osc = ctx.createOscillator();
-                    const lfo = ctx.createOscillator();
-                    const lfoGain = ctx.createGain();
-                    const filter = ctx.createBiquadFilter();
-                    const gain = ctx.createGain();
-
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(58, now);
-                    osc.frequency.linearRampToValueAtTime(64, now + dur * 0.5);
-                    osc.frequency.linearRampToValueAtTime(54, now + dur);
-
-                    filter.type = 'lowpass';
-                    filter.frequency.value = 240;
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.13, now + 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-                    lfo.type = 'sine';
-                    lfo.frequency.value = 26;
-                    lfoGain.gain.value = 0.06;
-                    lfo.connect(lfoGain);
-                    lfoGain.connect(gain.gain);
-
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(ctx.destination);
-
-                    osc.start(now);
-                    lfo.start(now);
-                    osc.stop(now + dur + 0.02);
-                    lfo.stop(now + dur + 0.02);
-
-                } else if (type === 'chirp') {
-                    // Suara "prrrt!" ceria saat kucing senang / main
-                    const dur = 0.24;
-                    const osc = ctx.createOscillator();
-                    const lfo = ctx.createOscillator();
-                    const lfoGain = ctx.createGain();
-                    const gain = ctx.createGain();
-
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(420, now);
-                    osc.frequency.exponentialRampToValueAtTime(980, now + dur);
-
-                    lfo.frequency.value = 34;
-                    lfoGain.gain.value = 45;
-                    lfo.connect(lfoGain);
-                    lfoGain.connect(osc.frequency);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.13, now + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    lfo.start(now);
-                    osc.stop(now + dur + 0.02);
-                    lfo.stop(now + dur + 0.02);
-
-                } else if (type === 'eat') {
+                if (type === 'eat') {
                     // 3 bunyi kunyahan renyah "kres-kres-kres"
                     const buf = getNoiseBuffer(ctx);
                     [0, 0.17, 0.34].forEach((offset) => {
@@ -857,22 +808,6 @@
                         src.start(now + offset);
                         src.stop(now + offset + 0.12);
                     });
-
-                } else if (type === 'sleep') {
-                    // Desah lembut saat tidur
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(420, now);
-                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.38);
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.09, now + 0.06);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.42);
-
                 } else if (type === 'coin') {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
@@ -1168,6 +1103,7 @@
                     playSfx('sleep');
                     moveCatTo(20, () => showBubble('SELAMAT TIDUR~ Zzz'));
                 } else {
+                    stopAllCatAudio();
                     playSfx('chirp');
                     showBubble('SEGAR LAGI! MEOW!');
                 }
@@ -1295,7 +1231,11 @@
             // Sound Toggle
             document.getElementById('btn-toggle-sound').addEventListener('click', () => {
                 state.soundOn = !state.soundOn;
-                if (state.soundOn) playSfx('meow');
+                if (state.soundOn) {
+                    playSfx(state.sleeping ? 'sleep' : 'meow');
+                } else {
+                    stopAllCatAudio();
+                }
                 saveState();
                 renderStats();
             });
@@ -1346,6 +1286,8 @@
                     state.energy = clamp(state.energy + regen);
                     if (state.energy >= 100) {
                         state.sleeping = false;
+                        stopAllCatAudio();
+                        playSfx('chirp');
                         showBubble('ENERGI PENUH! ☀');
                     }
                 } else {
